@@ -129,7 +129,7 @@ function rabugento(){const m=grid(36,42);
  layer(m,box(6,27,27,30,1),'R');for(let x=9;x<26;x+=5)rect(m,'F',x,28,x+1,29);layer(m,box(22,29,26,36,1),'R');rect(m,'F',23,32,25,33);
  return m}
 const skins=[{id:'noel',n:'Noel',img:toImage(santa())},{id:'classico',n:'Noel clássico',img:toImage(classico())},
- {id:'duende',n:'Duende',img:toImage(duende())},{id:'rabugento',n:'Rabugento',img:toImage(rabugento())}];
+ {id:'duende',n:'Duende',img:toImage(duende())},{id:'rabugento',n:'Rabujo',img:toImage(rabugento())}];
 
 // ---------- jogadores e ranking (só neste aparelho) ----------
 let players=[];try{const v=JSON.parse(store.get('jogadores'));if(Array.isArray(v))players=v.filter(p=>p&&typeof p.name==='string')}catch(e){}
