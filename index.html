@@ -161,7 +161,7 @@ let best=player?player.best:0;
 const save=()=>store.set('jogadores',JSON.stringify(players));
 
 // ---------- regras ----------
-const W=10,H=17,SQUASH=30,CORNERS=[{x:0,y:0},{x:W-1,y:0},{x:0,y:H-1},{x:W-1,y:H-1}];
+const W=10,H=17,SQUASH=5,CORNERS=[{x:0,y:0},{x:W-1,y:0},{x:0,y:H-1},{x:W-1,y:H-1}];
 let bonus=null,treeAt,packed,trees=0;
 let snake,prev,dir,queue,food,score,state='menu',acc=0,last=0;
 const same=(a,b)=>a.x===b.x&&a.y===b.y;
