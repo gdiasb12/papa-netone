@@ -10,26 +10,40 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101c40;font-family:mo
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008}
 #menu[hidden]{display:none}
-#box{background:#f4efe6;color:#241418;border:4px solid #cc2f74;border-radius:14px;padding:20px;text-align:center;width:min(280px,80vw)}
+#box{background:#f4efe6;color:#241418;border:4px solid #cc2f74;border-radius:14px;padding:20px;text-align:center;width:min(300px,84vw);max-height:88dvh;overflow:auto;touch-action:pan-y}
 h1{margin:0 0 8px;font-size:26px}
 button{font:bold 16px monospace;border:3px solid #241418;border-radius:8px;cursor:pointer}
 #play{background:#2f9e72;color:#fff;padding:12px 32px;margin-top:14px}
 #themes{display:flex;gap:10px;justify-content:center;margin-top:8px}
 #themes button{width:40px;height:40px}
 #themes button[aria-pressed=true]{outline:4px solid #cc2f74}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+#chips button,#add button{background:#fff;color:#241418;padding:6px 10px}
+#chips button[aria-pressed=true]{background:#cc2f74;color:#fff}
+#name{font:16px monospace;width:130px;padding:6px;border:3px solid #241418;border-radius:8px;user-select:text;-webkit-user-select:text}
+#skins button{background:#1b2f5c;padding:2px;width:56px;height:64px}
+#skins button img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#skins button[aria-pressed=true]{outline:4px solid #cc2f74}
+#play:disabled{opacity:.45;cursor:default}
+#rank{text-align:left;margin:12px 0 0;padding-left:28px}
+#rank:empty{display:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="menu"><div id="box">
 <h1>papanetone.io</h1>
-<p id="msg">Deslize o dedo para guiar o Noel. Cada panetone vira um presente. Não bata na parede!</p>
+<p id="msg">Deslize o dedo para guiar o personagem. Cada panetone vira um presente. Não bata na parede!</p>
+<div id="chips" class="row"></div>
+<form id="add" class="row"><input id="name" maxlength="12" placeholder="Novo nome" autocomplete="off" aria-label="Novo jogador"><button>Adicionar</button></form>
+<div>Personagem</div><div id="skins" class="row"></div>
 <div>Cenário</div><div id="themes"></div>
 <button id="play">Jogar</button>
+<ol id="rank"></ol>
 </div></div>
 <script>
 'use strict';
-const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6'};
+const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b'};
 const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 const ell=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
 const box=(x0,y0,x1,y1,cut=0)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&!(cut&&(x==x0||x==x1)&&(y==y0||y==y1));
@@ -43,7 +57,7 @@ function santa(){const m=grid(36,42);
  layer(m,any(ell(27,32,8,9),box(23,21,27,25,1)),'P');rect(m,'D',23,25,28,25);rect(m,'D',31,30,32,36);
  // corpo, calça e botas
  layer(m,box(10,34,15,40,1),'B');layer(m,box(18,34,23,40,1),'B');rect(m,'P',11,38,13,39);rect(m,'P',20,38,22,39);
- layer(m,box(9,24,24,35,1),'P');layer(m,box(9,33,16,36,1),'G');layer(m,box(17,33,24,36,1),'G');
+ layer(m,box(9,24,24,35,1),'P');layer(m,box(9,33,16,36,1),'T');layer(m,box(17,33,24,36,1),'T');
  rect(m,'B',10,30,23,31);layer(m,box(14,29,19,32),'Y');rect(m,'b',16,30,17,31);
  layer(m,box(5,25,10,29,1),'P');layer(m,box(23,25,28,29,1),'P');
  layer(m,box(5,28,9,32,1),'B');layer(m,box(24,28,28,32,1),'B');
@@ -71,7 +85,7 @@ function pane(){const m=grid(16,16);layer(m,any(ell(8,7,7,5.5),box(2,6,13,9)),'O
 // ---------- imagens ----------
 function toImage(m){const c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');
  m.forEach((r,j)=>r.forEach((k,i)=>{if(k!=='.'){x.fillStyle=C[k];x.fillRect(i,j,1,1)}}));return c}
-const imgSanta=toImage(santa()),imgPane=toImage(pane()),
+const imgPane=toImage(pane()),
  imgGifts=[gift('P','Y','B'),gift('G','Y','P'),gift('B','A','P'),gift('Y','P','G')].map(toImage);
 
 const themes=[
@@ -82,7 +96,47 @@ const themes=[
 
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let theme=themes[+store.get('tema')]||themes[0];
-let best=+store.get('recorde')||0;
+// ---------- outras skins (mesmo tamanho: 36x42) ----------
+const recolor=(m,map)=>m.map(r=>r.map(k=>map[k]||k));
+const classico=()=>recolor(santa(),{P:'R',D:'r',G:'F',g:'f',L:'H',B:'k',b:'k',T:'R',S:'M',s:'m'});
+function duende(){const m=grid(36,42);
+ layer(m,ell(27,32,7,8),'c');rect(m,'k',24,26,29,26);
+ layer(m,box(11,34,15,39),'F');layer(m,box(18,34,22,39),'F');for(const y of [35,37]){rect(m,'R',12,y,14,y);rect(m,'R',19,y,21,y)}
+ layer(m,any(box(8,37,15,40,1),box(6,35,9,38,1)),'V');layer(m,any(box(18,37,25,40,1),box(24,35,27,38,1)),'V');
+ layer(m,any(box(10,24,23,32),box(9,30,24,35,1)),'V');rect(m,'k',11,30,22,31);layer(m,box(14,29,19,32),'Y');
+ layer(m,box(6,25,10,31,1),'V');layer(m,box(23,25,27,31,1),'V');layer(m,box(6,30,9,33,1),'M');layer(m,box(24,30,27,33,1),'M');
+ layer(m,any(box(2,17,8,19),box(4,19,8,21),box(25,17,31,19),box(25,19,29,21)),'M');
+ layer(m,ell(16.5,19,10,8),'M');
+ layer(m,any(box(11,24,22,26,1),box(14,26,19,28)),'R');
+ for(const x of [10,20]){rect(m,'E',x,16,x+3,19);rect(m,'H',x+1,16,x+2,17);rect(m,'c',x,14,x+3,14)}
+ rect(m,'m',16,20,17,21);rect(m,'K',14,23,19,23);px(m,'K',[13,22],[20,22]);px(m,'R',[8,21],[9,21],[24,21],[25,21]);
+ layer(m,any(box(8,8,25,12),box(11,5,24,8),box(15,3,27,5,1),box(23,4,30,8,1),box(28,7,31,12)),'V');
+ layer(m,box(7,10,26,13,1),'R');for(let x=9;x<25;x+=4)rect(m,'Y',x,11,x+1,12);
+ layer(m,ell(30,14,2.8,2.8),'Y');px(m,'K',[29,15],[30,15]);
+ return m}
+function rabugento(){const m=grid(36,42);
+ layer(m,ell(27,31,8,9),'c');rect(m,'k',24,23,29,24);
+ layer(m,box(8,36,15,40,1),'v');layer(m,box(19,36,26,40,1),'v');
+ // chifres
+ layer(m,any(box(7,6,10,13,1),box(5,3,8,7,1)),'Y');layer(m,any(box(23,6,26,13,1),box(25,3,28,7,1)),'Y');
+ layer(m,ell(16.5,23,13,15),'V');px(m,'N',[9,13],[10,12],[11,12],[8,16],[22,11],[24,14]);
+ layer(m,ell(16.5,30,7,6),'N');
+ layer(m,box(2,24,6,32,1),'V');layer(m,box(27,24,31,32,1),'V');
+ for(const x of [9,19]){layer(m,box(x,15,x+5,20,1),'Y');rect(m,'E',x+2,17,x+3,19);px(m,'H',[x+2,17])}
+ // sobrancelhas franzidas
+ rect(m,'K',8,13,11,14);rect(m,'K',11,14,14,15);rect(m,'K',22,13,25,14);rect(m,'K',19,14,22,15);
+ rect(m,'K',11,24,22,24);px(m,'K',[10,25],[23,25],[9,26],[24,26]);px(m,'H',[13,25],[20,25]);
+ layer(m,box(6,27,27,30,1),'R');for(let x=9;x<26;x+=5)rect(m,'F',x,28,x+1,29);layer(m,box(22,29,26,36,1),'R');rect(m,'F',23,32,25,33);
+ return m}
+const skins=[{id:'noel',n:'Noel',img:toImage(santa())},{id:'classico',n:'Noel clássico',img:toImage(classico())},
+ {id:'duende',n:'Duende',img:toImage(duende())},{id:'rabugento',n:'Rabugento',img:toImage(rabugento())}];
+
+// ---------- jogadores e ranking (só neste aparelho) ----------
+let players=[];try{const v=JSON.parse(store.get('jogadores'));if(Array.isArray(v))players=v.filter(p=>p&&typeof p.name==='string')}catch(e){}
+let player=players.find(p=>p.name===store.get('atual'))||players[0]||null;
+let skin=skins.find(s=>s.id===(player?player.skin:store.get('skin')))||skins[0];
+let best=player?player.best:0;
+const save=()=>store.set('jogadores',JSON.stringify(players));
 
 // ---------- regras ----------
 const W=10,H=17;
@@ -104,14 +158,14 @@ function step(){
  prev=snake.map(s=>({...s}));
  snake.unshift(head);
  if(eats){prev.push({...prev[prev.length-1]});score++;
-  if(score>best){best=score;store.set('recorde',best)}
+  if(score>best){best=score;player.best=score;save()}
   food=placeFood();if(!food)return end('Você entregou o Natal inteiro!')}
  else snake.pop();
 }
 function end(text){state='menu';prev=snake.map(s=>({...s}));
- msg.textContent=text+' Pontos: '+score+'. Recorde: '+best+'.';play.textContent='Jogar de novo';
+ msg.textContent=text+' Pontos: '+score+'. Recorde: '+best+'.';play.textContent='Jogar de novo';renderPlayers();
  setTimeout(()=>menu.hidden=false,500)}
-function start(){reset();state='play';menu.hidden=true}
+function start(){if(!player)return;reset();state='play';menu.hidden=true}
 
 // ---------- desenho ----------
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -138,7 +192,7 @@ function draw(t){
  g.setTransform(k,0,0,k,ox,oy);g.imageSmoothingEnabled=false;
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
- text('Pontos: '+score,BX+4,70,19,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
+ text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)R(BX+x*CELL,BY+y*CELL,CELL,CELL,(x+y)%2?theme.a:theme.b);
  g.strokeStyle=theme.edge;g.lineWidth=5;g.strokeRect(BX-2.5,BY-2.5,W*CELL+5,H*CELL+5);
  const ground=VH-22;for(let i=-Math.ceil(ox/k/20)*20;i<VW+ox/k;i+=20)R(i,ground-(i%60?0:6),21,30+oy/k,theme.ground);
@@ -146,8 +200,8 @@ function draw(t){
  const f=state==='play'?Math.min(acc/delay(),1):1;
  const pos=i=>({x:BX+(prev[i].x+(snake[i].x-prev[i].x)*f)*CELL,y:BY+(prev[i].y+(snake[i].y-prev[i].y)*f)*CELL});
  for(let i=snake.length-1;i>0;i--){const p=pos(i);g.drawImage(imgGifts[(i-1)%4],p.x,p.y,CELL,CELL)}
- const h=pos(0),sW=imgSanta.width*1.6,sH=imgSanta.height*1.6;
- g.save();g.translate(h.x+CELL/2,h.y+CELL);g.scale(face,1);g.drawImage(imgSanta,-sW/2,-sH+3,sW,sH);g.restore();
+ const h=pos(0),sW=skin.img.width*1.6,sH=skin.img.height*1.6;
+ g.save();g.translate(h.x+CELL/2,h.y+CELL);g.scale(face,1);g.drawImage(skin.img,-sW/2,-sH+3,sW,sH);g.restore();
  // panetone por cima, para o Noel nunca escondê-lo
  if(food){const b=Math.sin(t/200)*2;g.drawImage(imgPane,BX+food.x*CELL,BY+food.y*CELL+b,CELL,CELL)}
 }
@@ -163,11 +217,27 @@ addEventListener('pointermove',e=>{if(!touch)return;const dx=e.clientX-touch.x,d
  Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));touch={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',()=>touch=null);addEventListener('pointercancel',()=>touch=null);
 addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
- if(d){e.preventDefault();turn(...d)}});
+ if(d&&e.target.tagName!=='INPUT'){e.preventDefault();turn(...d)}});
 const menu=document.getElementById('menu'),msg=document.getElementById('msg'),play=document.getElementById('play'),picker=document.getElementById('themes');
 themes.forEach((th,i)=>{const b=document.createElement('button');b.style.background=th.sky;b.title=th.n;b.setAttribute('aria-label',th.n);
  b.setAttribute('aria-pressed',th===theme);
  b.onclick=()=>{theme=th;store.set('tema',i);document.body.style.background=th.sky;[...picker.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};picker.appendChild(b)});
+const $=id=>document.getElementById(id),chips=$('chips'),skinBox=$('skins'),rank=$('rank');
+function renderPlayers(){
+ chips.replaceChildren(...players.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.setAttribute('aria-pressed',p===player);
+  b.onclick=()=>choose(p);return b}));
+ rank.replaceChildren(...[...players].sort((a,b)=>b.best-a.best).slice(0,5).map(p=>{const li=document.createElement('li');li.textContent=p.name+': '+p.best;return li}));
+ [...skinBox.children].forEach((b,i)=>b.setAttribute('aria-pressed',skins[i]===skin));
+ play.disabled=!player}
+function choose(p){player=p;best=p.best;skin=skins.find(s=>s.id===p.skin)||skins[0];score=0;store.set('atual',p.name);renderPlayers()}
+skins.forEach(s=>{const b=document.createElement('button'),i=new Image();i.src=s.img.toDataURL();i.alt=s.n;b.title=s.n;b.appendChild(i);
+ b.onclick=()=>{skin=s;store.set('skin',s.id);if(player){player.skin=s.id;save()}renderPlayers()};skinBox.appendChild(b)});
+$('add').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
+ let p=players.find(q=>q.name.toLowerCase()===name.toLowerCase());
+ // o primeiro jogador herda o recorde da versão anterior
+ if(!p){p={name,best:players.length?0:+store.get('recorde')||0,skin:skin.id};players.push(p);save()}
+ $('name').value='';$('name').blur();choose(p)};
+renderPlayers();
 play.onclick=start;
 reset();resize();requestAnimationFrame(loop);
 </script>
