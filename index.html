@@ -6,11 +6,11 @@
 <title>papanetone.io</title>
 <meta name="claude:search" content="Jogo da cobrinha de Natal em pixel art para celular: o Papai Noel come doces natalinos e puxa uma fila de presentes. Deslize para mover, escolha o cenário e tente bater o recorde.">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#101c40;font-family:monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{-webkit-tap-highlight-color:transparent;margin:0;height:100%;overflow:hidden;background:#101c40;font-family:monospace;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008}
-#menu[hidden]{display:none}
-#box{background:#f4efe6;color:#241418;border:4px solid #cc2f74;border-radius:14px;padding:20px;text-align:center;width:min(300px,84vw);max-height:88dvh;overflow:auto;touch-action:pan-y}
+#menu,#panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008}
+#menu[hidden],#panel[hidden]{display:none}
+#box,#panelBox{background:#f4efe6;color:#241418;border:4px solid #cc2f74;border-radius:14px;padding:20px;text-align:center;width:min(300px,84vw);max-height:88dvh;overflow:auto;touch-action:pan-y}
 h1{margin:0 0 8px;font-size:26px}
 button{font:bold 16px monospace;border:3px solid #241418;border-radius:8px;cursor:pointer}
 #play{background:#2f9e72;color:#fff;padding:12px 32px;margin-top:14px}
@@ -29,12 +29,16 @@ button{font:bold 16px monospace;border:3px solid #241418;border-radius:8px;curso
 #play:disabled{opacity:.45;cursor:default}
 #rank{text-align:left;margin:12px 0 0;padding-left:28px}
 #rank:empty{display:none}
-#wallet{font-size:13px;margin-bottom:8px}
+#wallet{margin-bottom:8px}
 #wallet:empty{display:none}
 #skinName{font-weight:bold;min-height:20px}
 #buy{background:#f2d44e;color:#241418;padding:8px 12px;margin:4px 0 10px}
 #buy:disabled{opacity:.5;cursor:default}
 footer{font-size:9px;opacity:.6;margin-top:12px}
+#panelText{white-space:pre-line;line-height:1.4}
+#panel button{padding:10px 22px;margin:4px;background:#2f9e72;color:#fff}
+#panel #panelQuit{background:#fff;color:#241418}
+#wallet{background:#fff6cc;color:#241418;border-width:2px;padding:6px 8px;font-size:13px;font-weight:normal}
 </style>
 </head>
 <body>
@@ -44,7 +48,7 @@ footer{font-size:9px;opacity:.6;margin-top:12px}
 <p id="msg">Deslize o dedo para guiar o personagem. Cada doce vira um presente. Não tropece na fila!</p>
 <div id="chips" class="row"></div>
 <form id="add" class="row"><input id="name" maxlength="12" placeholder="Novo nome" autocomplete="off" aria-label="Novo jogador"><button>Adicionar</button></form>
-<div id="wallet"></div>
+<button id="wallet" type="button"></button>
 <div>Personagem</div><div id="skins" class="row"></div>
 <div id="skinName" aria-live="polite"></div>
 <button id="buy" hidden></button>
@@ -52,6 +56,11 @@ footer{font-size:9px;opacity:.6;margin-top:12px}
 <button id="play">Jogar</button>
 <ol id="rank"></ol>
 <footer>By Laura, Isaque e Gabriel</footer>
+</div></div>
+<div id="panel" hidden><div id="panelBox" role="dialog" aria-labelledby="panelTitle">
+<h1 id="panelTitle"></h1>
+<p id="panelText"></p>
+<button id="panelOk"></button><button id="panelQuit">Sair para o menu</button>
 </div></div>
 <script>
 'use strict';
@@ -331,12 +340,14 @@ function draw(t){
  text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
+ if(state==='play'||state==='paused'){const {x,y,w,h}=PAUSE_BUTTON;
+  R(x,y,w,h,'#f4efe6');g.strokeStyle='#241418';g.lineWidth=2;g.strokeRect(x,y,w,h);R(x+13,y+7,5,h-14,'#241418');R(x+w-18,y+7,5,h-14,'#241418')}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)R(BX+x*CELL,BY+y*CELL,CELL,CELL,(x+y)%2?theme.a:theme.b);
  g.strokeStyle=theme.edge;g.lineWidth=5;g.strokeRect(BX-2.5,BY-2.5,W*CELL+5,H*CELL+5);
  const ground=VH-22;for(let i=-Math.ceil(ox/k/20)*20;i<VW+ox/k;i+=20)R(i,ground-(i%60?0:6),21,30+oy/k,theme.ground);
  tree(34,VH-14,3);tree(74,VH-8,2);house(140,VH-14);tree(250,VH-8,2);tree(304,VH-14,3);
  g.fillStyle='#4a5a6e';g.font='8px monospace';g.textAlign='center';g.fillText('By Laura, Isaque e Gabriel',VW/2,VH-3);
- const f=state==='play'?Math.min(acc/delay(),1):1;
+ const f=state==='play'||state==='paused'?Math.min(acc/delay(),1):1;
  // shortest step between two cells on a board that wraps around
  const delta=(a,b,size)=>{const d=b-a;return d>1?d-size:d<-1?d+size:d};
  // draws one segment; while it crosses an edge it is drawn on both sides, clipped to the board
@@ -363,15 +374,43 @@ function loop(t){const dt=Math.min(t-last,100);last=t;
  if(state==='play'){if(bonus&&(bonus.left-=dt)<=0)placeTree();acc+=dt;if(acc>=delay()){acc-=delay();step()}}
  draw(t);requestAnimationFrame(loop)}
 
+// ---------- pause and coin help ----------
+const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},COIN_AREA={x:VW-90,y:76,w:90,h:28};
+const hit=(e,a)=>{const dpr=devicePixelRatio||1,x=(e.clientX*dpr-ox)/k,y=(e.clientY*dpr-oy)/k;return x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h};
+let panelKind=null; // 'pause', 'coins' or null
+function openPanel(kind){panelKind=kind;const el=id=>document.getElementById(id);
+ el('panelTitle').textContent=kind==='pause'?'Pausa':'Moedas';
+ el('panelText').textContent=kind==='pause'?'O Natal espera por você.':coinHelp();
+ el('panelOk').textContent=kind==='pause'?'Continuar':'Entendi';
+ el('panelQuit').hidden=kind!=='pause';el('panel').hidden=false}
+function closePanel(){panelKind=null;document.getElementById('panel').hidden=true}
+function coinHelp(){const coins=player&&player.coins||0,left=BONUS_PER_COIN-(player&&player.trees||0)%BONUS_PER_COIN;
+ const prices=[...new Set(skins.filter(x=>x.price).map(x=>x.price))].map(price=>
+  price+' moedas: '+skins.filter(x=>x.price===price).map(x=>x.n).join(' e '));
+ return 'A partir de '+SQUASH+' pontos, uma árvore ou guirlanda pisca em um dos cantos. A cada '+BONUS_PER_COIN+' que você pegar, ganha 1 moeda.\n\n'+
+  'Use as moedas para desbloquear personagens:\n'+prices.join('\n')+'\n\n'+
+  'Você tem '+coins+(coins===1?' moeda':' moedas')+'. Faltam '+left+(left===1?' enfeite':' enfeites')+' para a próxima.'}
+function pause(){if(state!=='play')return;state='paused';queue=[];openPanel('pause')}
+function resume(){closePanel();state='play'}
+// the coin help returns to the pause panel when opened during a game
+function confirmPanel(){if(panelKind==='coins'){if(state==='paused')openPanel('pause');else closePanel()}else resume()}
+function quit(){closePanel();state='menu';score=0;msg.textContent=INTRO;play.textContent='Jogar';renderPlayers();menu.hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
 // ---------- controls ----------
 let touch=null;
-addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY}});
+addEventListener('pointerdown',e=>{
+ if(e.target===cv&&(state==='play'||state==='paused')){
+  if(hit(e,PAUSE_BUTTON))return pause();
+  if(player&&hit(e,COIN_AREA)){pause();return openPanel('coins')}}
+ touch={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
  if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
  Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));touch={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',()=>touch=null);addEventListener('pointercancel',()=>touch=null);
 addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
- if(d&&e.target.tagName!=='INPUT'){e.preventDefault();turn(...d)}});
+ if(d&&e.target.tagName!=='INPUT'){e.preventDefault();turn(...d)}
+ if((e.key==='Escape'||e.key==='p')&&e.target.tagName!=='INPUT'){if(panelKind)confirmPanel();else pause()}});
 const menu=document.getElementById('menu'),msg=document.getElementById('msg'),play=document.getElementById('play'),picker=document.getElementById('themes');
 themes.forEach((th,i)=>{const b=document.createElement('button');b.style.background=th.sky;b.title=th.n;b.setAttribute('aria-label',th.n);
  b.setAttribute('aria-pressed',th===theme);
@@ -384,7 +423,7 @@ function renderPlayers(){
  [...skinBox.children].forEach((b,i)=>{const sk=skins[i],locked=!owns(player,sk);
   b.setAttribute('aria-pressed',sk===viewed);b.classList.toggle('locked',locked);b.lastChild.hidden=!locked});
  const coins=player&&player.coins||0,left=BONUS_PER_COIN-(player&&player.trees||0)%BONUS_PER_COIN;
- $('wallet').textContent=player?'Moedas: '+coins+' · faltam '+left+(left>1?' enfeites':' enfeite')+' para a próxima':'';
+ $('wallet').textContent=player?'Moedas: '+coins+' · como ganhar?':'';
  $('skinName').textContent=viewed.n+(owns(player,viewed)?'':' (bloqueado)');
  $('buy').hidden=!player||owns(player,viewed);$('buy').disabled=coins<viewed.price;
  $('buy').textContent=coins<viewed.price?'Custa '+viewed.price+' moedas':'Desbloquear por '+viewed.price+' moedas';
@@ -403,6 +442,8 @@ $('add').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!n
  $('name').value='';$('name').blur();choose(p)};
 renderPlayers();
 play.onclick=start;
+const INTRO=msg.textContent;
+$('wallet').onclick=()=>openPanel('coins');$('panelOk').onclick=confirmPanel;$('panelQuit').onclick=quit;
 reset();resize();requestAnimationFrame(loop);
 </script>
 </body>

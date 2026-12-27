@@ -11,6 +11,7 @@ O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete doce
 | Ação | Celular | Computador |
 | --- | --- | --- |
 | Mudar de direção | Deslizar o dedo | Setas ou WASD |
+| Pausar | Botão de pausa | Esc ou P |
 
 - Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, adiciona um presente à fila e deixa o jogo um pouco mais rápido.
 - Ao sair por uma borda, você volta pelo lado oposto.
@@ -19,7 +20,7 @@ O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete doce
 
 ## Moedas e personagens
 
-A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
+A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na moeda, no menu ou durante a partida, para ver a explicação e os preços.
 
 | Personagem | Preço |
 | --- | --- |
