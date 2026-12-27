@@ -257,7 +257,7 @@ const skins=[['noel','Nanai Poel',0,santa()],['classico','Papai Noelson',0,class
  ['reindeer','Cabrito das Neves',10,reindeer()],['ney','Nenino Mey',20,ney()]]
  .map(([id,n,price,...frames])=>({id,n,price,frames:frames.map(toImage),get img(){return this.frames[0]}}));
 const imgTreats=[panettone(),candyCane(),starCookie()].map(toImage),imgBonus=[yellowTree,greenTree,wreath()].map(toImage);
-const BONUS_PER_COIN=5;
+const BONUS_PER_COIN=3;
 const owns=(p,sk)=>!sk.price||!!(p&&p.owned&&p.owned.includes(sk.id));
 const equippedSkin=(p,id)=>{const sk=skins.find(x=>x.id===id);return sk&&owns(p,sk)?sk:skins[0]};
 
@@ -284,11 +284,12 @@ function placeTree(){const free=CORNERS.filter(c=>!(bonus&&same(c,bonus))&&!(foo
  if(!free.length){bonus=null;return}
  const c=free[Math.floor(Math.random()*free.length)];
  bonus={x:c.x,y:c.y,left:3000+Math.random()*2000,img:imgBonus[trees++%imgBonus.length]}}
-// every 5 trees or wreaths collected are worth one coin
+// every few trees or wreaths collected are worth one coin
 function collectBonus(){player.trees=(player.trees||0)+1;if(player.trees%BONUS_PER_COIN===0)player.coins=(player.coins||0)+1;save()}
 // packs every gift in the tail into one big gift
 function squash(){packed+=snake.length-1;snake.length=2;prev.length=2;bonus=null;treeAt=score+SQUASH}
-const delay=()=>Math.max(110,260-score*4);
+// milliseconds per cell: a bit faster every 15 points, capped from 60 points on
+const delay=()=>Math.max(140,260-Math.floor(score/15)*30);
 function turn(x,y){if(state!=='play')return;const d=queue.length?queue[queue.length-1]:dir;
  if((d.x===x&&d.y===y)||(d.x===-x&&d.y===-y)||queue.length>1)return;queue.push({x,y})}
 function step(){
