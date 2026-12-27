@@ -23,7 +23,7 @@ A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
 
 | Personagem | Preço |
 | --- | --- |
-| Noel, Noel clássico, Duende e Rabujo | Liberados |
+| Nanai Poel, Noel clássico, Duende e Rabujo | Liberados |
 | Boneco de Neve e Biscoito | 5 moedas |
 | Custa-custa e Rena | 10 moedas |
 | Nenino Mey | 20 moedas |
@@ -33,7 +33,7 @@ A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
 - **Quatro cenários:** Noite de Natal, Neve, Vermelho festivo e Verde pinheiro.
 - **Ranking por jogador:** cada nome tem seu recorde, suas moedas e seus personagens. Os dados ficam salvos somente no aparelho.
 - **Feito para o celular:** tela em pé e controle por gestos.
-- **Pixel art própria**, desenhada por código. O Noel nasceu de um desenho de Natal colorido à mão.
+- **Pixel art própria**, desenhada por código. O Nanai Poel nasceu de um desenho de Natal colorido à mão.
 
 ## Tecnologia
 

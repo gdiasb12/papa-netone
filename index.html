@@ -239,7 +239,7 @@ function wreath(){const m=grid(24,30);
  layer(m,any(box(5,3,11,8,1),box(13,3,19,8,1),box(9,8,11,13,1),box(13,8,15,13,1)),'R');layer(m,box(10,4,14,9,1),'R');return m}
 
 // price 0 means the skin is free
-const skins=[['noel','Noel',0,santa()],['classico','Noel clássico',0,classicSanta()],['duende','Duende',0,elf()],['rabugento','Rabujo',0,grumpy()],
+const skins=[['noel','Nanai Poel',0,santa()],['classico','Noel clássico',0,classicSanta()],['duende','Duende',0,elf()],['rabugento','Rabujo',0,grumpy()],
  ['snowman','Boneco de Neve',5,snowman()],['cookie','Biscoito',5,cookie()],['custa','Custa-custa',10,custa(0),custa(1)],
  ['reindeer','Rena',10,reindeer()],['ney','Nenino Mey',20,ney()]]
  .map(([id,n,price,...frames])=>({id,n,price,frames:frames.map(toImage),get img(){return this.frames[0]}}));
