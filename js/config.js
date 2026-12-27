@@ -3,8 +3,9 @@ export const W=10,H=17;
 export const SQUASH=5; // points before the first bonus item, and between one and the next
 export const BONUS_PER_COIN=3;
 export const CORNERS=[{x:0,y:0},{x:W-1,y:0},{x:0,y:H-1},{x:W-1,y:H-1}];
-// milliseconds per cell: a bit faster every 15 points, capped from 60 points on
-export const delay=score=>Math.max(140,260-Math.floor(score/15)*30);
+// milliseconds per cell: one step faster at each mark, the gaps doubling up to the top speed
+export const SPEED_UPS=[5,10,20,40];
+export const delay=score=>260-30*SPEED_UPS.filter(mark=>score>=mark).length;
 
 export const themes=[
  {n:'Noite de Natal',sky:'#101c40',a:'#1b2f5c',b:'#203667',edge:'#f2d44e',snow:'#ffffff',tree:'#1f6e52',ground:'#dfeaf7',house:'#8a3b3b',ink:'#fff'},

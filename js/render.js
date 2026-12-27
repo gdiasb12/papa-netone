@@ -37,13 +37,13 @@ export function draw(t){
  g.setTransform(k,0,0,k,ox,oy);g.imageSmoothingEnabled=false;
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
- // discreet game name between the lights and the score
- g.globalAlpha=.6;text('papanetone.io',VW/2,52,12,'center');g.globalAlpha=1;
  text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
  if(state==='play'||state==='paused'){const {x,y,w,h}=PAUSE_BUTTON;
   R(x,y,w,h,'#f4efe6');g.strokeStyle='#241418';g.lineWidth=2;g.strokeRect(x,y,w,h);R(x+13,y+7,5,h-14,'#241418');R(x+w-18,y+7,5,h-14,'#241418')}
+ // discreet game name under the pause button
+ g.globalAlpha=.6;text('papanetone.io',VW/2,111,11,'center');g.globalAlpha=1;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)R(BX+x*CELL,BY+y*CELL,CELL,CELL,(x+y)%2?theme.a:theme.b);
  g.strokeStyle=theme.edge;g.lineWidth=5;g.strokeRect(BX-2.5,BY-2.5,W*CELL+5,H*CELL+5);
  const ground=VH-22;for(let i=-Math.ceil(ox/k/20)*20;i<VW+ox/k;i+=20)R(i,ground-(i%60?0:6),21,30+oy/k,theme.ground);

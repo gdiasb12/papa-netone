@@ -6,6 +6,8 @@ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='
 // ES modules need http: serve the repository without starting a server
 await page.route('http://game/**',r=>r.fulfill({path:path.join(root,new URL(r.request().url()).pathname.replace(/\/$/,'/index.html'))}));
 await page.goto('http://game/');
+const delays=await page.evaluate(async()=>{const {delay}=await import('/js/config.js');return [0,4,5,10,20,39,40,99].map(delay)});
+assert.deepStrictEqual(delays,[260,260,230,200,170,170,140,140]);
 await page.fill('#name','Ana');await page.press('#name','Enter');
 await page.click('#skins button[title="Nenino Mey"]');assert(await page.isDisabled('#buy'));
 await page.click('#wallet');assert((await page.textContent('#panelText')).includes('ganha 1 moeda'));await page.click('#panelOk');

@@ -13,7 +13,7 @@ O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete doce
 | Mudar de direção | Deslizar o dedo | Setas ou WASD |
 | Pausar | Botão de pausa | Esc ou P |
 
-- Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, e adiciona um presente à fila. O jogo acelera um pouco a cada 15 pontos, até os 60.
+- Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, e adiciona um presente à fila. O jogo acelera um pouco aos 5, 10, 20 e 40 pontos, quando chega à velocidade máxima.
 - Ao sair por uma borda, você volta pelo lado oposto.
 - A partida termina ao bater na própria fila.
 - **Itens bônus:** a partir de 5 pontos, uma árvore ou guirlanda piscante surge em um dos cantos. Alcance-a para juntar toda a fila em um único presentão. Ela volta 5 pontos depois de cada junção.
