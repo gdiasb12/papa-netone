@@ -396,7 +396,9 @@ function resume(){closePanel();state='play'}
 // the coin help returns to the pause panel when opened during a game
 function confirmPanel(){if(panelKind==='coins'){if(state==='paused')openPanel('pause');else closePanel()}else resume()}
 function quit(){closePanel();state='menu';score=0;msg.textContent=INTRO;play.textContent='Jogar';renderPlayers();menu.hidden=false}
+// leaving the screen in any way locks the game until the player taps continue
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('blur',pause);addEventListener('pagehide',pause);
 
 // ---------- controls ----------
 let touch=null;
