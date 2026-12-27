@@ -1,4 +1,4 @@
-// synthesized xylophone soundtrack that follows the game speed; no audio files
+// soundtrack and effects, played from our own recordings; the music follows the game speed
 import {delay} from './config.js';
 import {game} from './game.js';
 import {store} from './storage.js';
@@ -7,31 +7,44 @@ import {store} from './storage.js';
 const E=76,F=77,G=79,C=72,D=74;
 const START=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],[F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,.5],[E,.5]];
 const SONG=[...START,[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],...START,[G,1],[G,1],[F,1],[D,1],[C,4]];
+const NOTE=E; // the pitch of note.mp3; other notes change its playback rate
 
 let ctx=null,bus=null,timer=null,index=0,next=0;
+const buffers={};
 export let soundOn=store.get('som')!=='off';
 
-// a struck bar: fundamental plus a higher partial that dies away sooner
-function strike(midi,at,volume=.18){const f=440*2**((midi-69)/12);
- for(const [ratio,level,length] of [[1,1,.45],[3,.35,.12]]){const o=ctx.createOscillator(),v=ctx.createGain();
-  o.frequency.value=f*ratio;v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(volume*level,at+.005);
-  v.gain.exponentialRampToValueAtTime(.001,at+length);o.connect(v).connect(bus);o.start(at);o.stop(at+length)}}
+function load(name){fetch('assets/sounds/'+name+'.mp3').then(r=>r.arrayBuffer())
+ .then(data=>new Promise((ok,fail)=>ctx.decodeAudioData(data,ok,fail)))
+ .then(b=>buffers[name]=b).catch(e=>console.error('sound not loaded: '+name,e))}
+
+// must be called from a tap or key press the first time, or the browser stays mute
+function unlock(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
+ if(!ctx){ctx=new Audio();['note','coin','tree'].forEach(load)}
+ ctx.resume();return true}
+
+function play(name,out,{at=0,rate=1,volume=1}={}){const buffer=buffers[name];if(!buffer)return;
+ const source=ctx.createBufferSource(),gain=ctx.createGain();
+ source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=volume;
+ source.connect(gain).connect(out);source.start(at)}
+const note=(midi,at,volume=.45)=>play('note',bus,{at,rate:2**((midi-NOTE)/12),volume});
 
 // queues the notes that are about to play, so each one uses the current speed
-function schedule(){while(next<ctx.currentTime+.1){const [midi,beats]=SONG[index++%SONG.length];
- strike(midi,next);next+=beats*(150+delay(game.score))/1000}}
+function schedule(){if(!buffers.note){next=ctx.currentTime+.05;return}
+ while(next<ctx.currentTime+.1){const [midi,beats]=SONG[index++%SONG.length];
+  note(midi,next);next+=beats*(150+delay(game.score))/1000}}
 
 function silence(){clearInterval(timer);timer=null;if(!bus)return;
  const old=bus;bus=null;old.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>old.disconnect(),200)}
 function newBus(){bus=ctx.createGain();bus.connect(ctx.destination)}
 
-// must be called from a tap or key press the first time, or the browser stays mute
 export function playMusic(fromStart){silence();if(fromStart)index=0;
- const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
- // unlocked even with the sound off, so it can be switched on in the middle of a game
- ctx=ctx||new Audio();ctx.resume();if(!soundOn)return;newBus();next=ctx.currentTime+.05;timer=setInterval(schedule,25)}
+ // unlocked even with the music off, so effects play and it can be switched on mid-game
+ if(!unlock()||!soundOn)return;
+ newBus();next=ctx.currentTime+.05;timer=setInterval(schedule,25)}
 export const pauseMusic=silence;
 // the song breaks off and two soft low notes close the game
 export function stopMusic(){if(!timer)return;silence();newBus();
- strike(67,ctx.currentTime+.08,.14);strike(60,ctx.currentTime+.26,.14)}
+ note(67,ctx.currentTime+.08,.35);note(60,ctx.currentTime+.3,.35)}
+// effects are not affected by the music switch
+export function playEffect(name){if(ctx)play(name,ctx.destination,{volume:.8})}
 export function toggleSound(){soundOn=!soundOn;store.set('som',soundOn?'on':'off');if(!soundOn)silence();return soundOn}

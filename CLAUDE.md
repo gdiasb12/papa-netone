@@ -2,7 +2,7 @@
 
 Christmas snake game. Plain HTML, CSS and JavaScript ES modules (Canvas). No build, no dependencies.
 
-`js/game.js` holds the rules, `js/render.js` the drawing, `js/ui/` the menu and panels, `js/sprites/` the pixel art, `js/audio.js` the soundtrack. Run `node tests/smoke.js` after a change.
+`js/game.js` holds the rules, `js/render.js` the drawing, `js/ui/` the menu and panels, `js/sprites/` the pixel art, `js/audio.js` the sound (recordings in `assets/sounds/`). Run `node tests/smoke.js` after a change.
 
 ## Conventions
 

@@ -2,7 +2,7 @@
 import {BONUS_PER_COIN,themes} from '../config.js';
 import {game,reset} from '../game.js';
 import {profile,store,save} from '../storage.js';
-import {playMusic,stopMusic,toggleSound,soundOn} from '../audio.js';
+import {playMusic,stopMusic,playEffect,toggleSound,soundOn} from '../audio.js';
 import {skins,owns,equippedSkin} from '../sprites/characters.js';
 
 const $=id=>document.getElementById(id);
@@ -20,7 +20,7 @@ export function renderPlayers(){const {players,player,viewed}=profile;
  $('skinName').textContent=viewed.n+(owns(player,viewed)?'':' (bloqueado)');
  $('buy').hidden=!player||owns(player,viewed);$('buy').disabled=coins<viewed.price;
  $('buy').textContent=coins<viewed.price?'Custa '+viewed.price+' moedas':'Desbloquear por '+viewed.price+' moedas';
- $('sound').textContent=soundOn?'Som: ligado':'Som: desligado';
+ $('sound').textContent=soundOn?'Música: ligada':'Música: desligada';
  play.disabled=!player}
 
 function choose(p){profile.player=p;profile.best=p.best;profile.skin=profile.viewed=equippedSkin(p,p.skin);game.score=0;store.set('atual',p.name);renderPlayers()}
@@ -34,6 +34,7 @@ function showGameOver(text){
 
 export function initMenu(){
  game.onEnd=showGameOver;
+ game.onBonus=coin=>playEffect(coin?'coin':'tree');
  themes.forEach((th,i)=>{const b=document.createElement('button');b.style.background=th.sky;b.title=th.n;b.setAttribute('aria-label',th.n);
   b.setAttribute('aria-pressed',th===profile.theme);
   b.onclick=()=>{profile.theme=th;store.set('tema',i);document.body.style.background=th.sky;[...picker.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};picker.appendChild(b)});
