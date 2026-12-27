@@ -36,18 +36,14 @@ A cada 3 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na mo
 - **Feito para o celular:** tela em pé e controle por gestos.
 - **Pixel art própria**, desenhada por código. O Nanai Poel nasceu de um desenho de Natal colorido à mão.
 
-## Tecnologia
-
-HTML, CSS e JavaScript puro, com Canvas. Todo o jogo está em um único `index.html`, sem dependências, build ou servidor.
-
 ## Desenvolvimento
 
-```bash
-git clone https://github.com/gdiasb12/papa-netone.git
-cd papa-netone
-```
+HTML, CSS e JavaScript puro (ES modules), com Canvas. Sem dependências nem build.
 
-Abra o `index.html` no navegador.
+```bash
+python3 -m http.server   # abra http://localhost:8000
+node tests/smoke.js      # teste no navegador (requer Playwright)
+```
 
 ## Autores
 
