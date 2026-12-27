@@ -55,7 +55,7 @@ footer{font-size:9px;opacity:.6;margin-top:12px}
 </div></div>
 <script>
 'use strict';
-const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a',Z:'#a46a4e',z:'#804f39',J:'#efebdc',j:'#c2bba3',I:'#4fae6a'};
+const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a',Z:'#a46a4e',z:'#804f39',J:'#efebdc',j:'#c2bba3',I:'#4fae6a',Q:'#57392a'};
 const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 const ell=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
 const box=(x0,y0,x1,y1,cut=0)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&!(cut&&(x==x0||x==x1)&&(y==y0||y==y1));
@@ -203,12 +203,18 @@ function ney(){const m=grid(36,42);
  rect(m,'V',13,26,13,30);for(const x of [16,19])rect(m,'V',x,26,x,30);rect(m,'V',17,26,18,26);rect(m,'V',17,30,18,30);
  layer(m,any(ell(17,17,6.8,8.6),box(9,16,11,19),box(23,16,25,19)),'Z');
  for(const x of [13,20]){rect(m,'K',x,15,x+1,15);rect(m,'I',x,16,x+1,17);px(m,'H',[x,16]);px(m,'E',[x+1,17])}
- rect(m,'z',12,13,14,13);rect(m,'z',20,13,22,13);
+ rect(m,'Q',12,13,15,13);rect(m,'Q',19,13,22,13);
  rect(m,'H',15,21,19,21);px(m,'K',[14,20],[20,20]);
- // platinum mohawk in a single colour, with shaved sides and sideburns
- const tuft=[8,5,3,2,2,1,2,3,7];
- layer(m,any((x,y)=>x>=13&&x<=21&&y>=tuft[x-13]&&y<=11,box(19,1,23,4,1)),'J');
- rect(m,'J',14,11,20,11);rect(m,'J',11,13,11,16);rect(m,'J',22,13,22,16);
+ // short curly platinum top in a single colour, with faded sides
+ const curls=[8,6,5,6,4,5,4,5,4,6,5,8];
+ layer(m,(x,y)=>x>=11&&x<=22&&y>=curls[x-11]&&y<=11,'J');
+ // low beard along the jaw, joined to the hair by the sideburns, and a thin moustache
+ const face=ell(17,17,6.8,8.6),cheeks=ell(17,17.5,5,6);
+ for(let y=17;y<=25;y++)for(let x=10;x<24;x++)if(face(x,y)&&!cheeks(x,y)&&m[y][x]!=='K')m[y][x]='Q';
+ rect(m,'J',11,12,11,15);rect(m,'J',22,12,22,15);rect(m,'Q',11,16,11,18);rect(m,'Q',22,16,22,18);
+ rect(m,'Q',15,20,19,20);rect(m,'Q',16,23,18,23);rect(m,'Q',14,24,20,24);
+ // soft hairline instead of a dark outline across the forehead
+ rect(m,'J',12,11,21,11);
  layer(m,ell(31,37,4.5,4.5),'F');rect(m,'K',30,36,32,38);px(m,'K',[28,35],[34,35],[31,40]);
  return m}
 // the light-string doll has two frames so its bulbs can blink
