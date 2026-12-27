@@ -31,6 +31,12 @@ const playing=async()=>{const before=await count();await page.waitForTimeout(120
 await page.click('#play');assert(await playing(),'music did not start');
 await page.keyboard.press('Escape');assert(!await playing(),'music kept playing on pause');
 await page.click('#panelOk');assert(await playing(),'music did not resume');
+// the button next to pause switches the music without pausing the game
+const tapMusic=async()=>{const spot=await page.evaluate(async()=>{const {view,MUSIC_BUTTON:b}=await import('/js/render.js');return {x:(view.ox+(b.x+b.w/2)*view.k)/devicePixelRatio,y:(view.oy+(b.y+b.h/2)*view.k)/devicePixelRatio}});await page.mouse.click(spot.x,spot.y)};
+// kept still so the game does not end while listening
+await page.evaluate(async()=>{const {game}=await import('/js/game.js');game.acc=-1e9});
+await tapMusic();assert(!await playing(),'music button did not mute');
+await tapMusic();assert(await playing(),'music button did not unmute');
 await page.keyboard.press('Escape');await page.click('#panelQuit');
 await page.click('#sound');await page.click('#play');assert(!await playing(),'music ignored the sound switch');
 await page.reload();assert.strictEqual(await page.textContent('#sound'),'Som: desligado');assert.strictEqual(await page.textContent('#chips button'),'Ana');

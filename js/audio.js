@@ -19,16 +19,17 @@ function strike(midi,at,volume=.18){const f=440*2**((midi-69)/12);
 
 // queues the notes that are about to play, so each one uses the current speed
 function schedule(){while(next<ctx.currentTime+.1){const [midi,beats]=SONG[index++%SONG.length];
- strike(midi,next);next+=beats*(200+delay(game.score))/1000}}
+ strike(midi,next);next+=beats*(150+delay(game.score))/1000}}
 
 function silence(){clearInterval(timer);timer=null;if(!bus)return;
  const old=bus;bus=null;old.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>old.disconnect(),200)}
 function newBus(){bus=ctx.createGain();bus.connect(ctx.destination)}
 
 // must be called from a tap or key press the first time, or the browser stays mute
-export function playMusic(fromStart){silence();if(fromStart)index=0;if(!soundOn)return;
+export function playMusic(fromStart){silence();if(fromStart)index=0;
  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
- ctx=ctx||new Audio();ctx.resume();newBus();next=ctx.currentTime+.05;timer=setInterval(schedule,25)}
+ // unlocked even with the sound off, so it can be switched on in the middle of a game
+ ctx=ctx||new Audio();ctx.resume();if(!soundOn)return;newBus();next=ctx.currentTime+.05;timer=setInterval(schedule,25)}
 export const pauseMusic=silence;
 // the song breaks off and two soft low notes close the game
 export function stopMusic(){if(!timer)return;silence();newBus();

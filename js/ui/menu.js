@@ -20,6 +20,7 @@ export function renderPlayers(){const {players,player,viewed}=profile;
  $('skinName').textContent=viewed.n+(owns(player,viewed)?'':' (bloqueado)');
  $('buy').hidden=!player||owns(player,viewed);$('buy').disabled=coins<viewed.price;
  $('buy').textContent=coins<viewed.price?'Custa '+viewed.price+' moedas':'Desbloquear por '+viewed.price+' moedas';
+ $('sound').textContent=soundOn?'Som: ligado':'Som: desligado';
  play.disabled=!player}
 
 function choose(p){profile.player=p;profile.best=p.best;profile.skin=profile.viewed=equippedSkin(p,p.skin);game.score=0;store.set('atual',p.name);renderPlayers()}
@@ -46,7 +47,6 @@ export function initMenu(){
   // the first player inherits the record from the previous version
   if(!p){p={name,best:players.length?0:+store.get('recorde')||0,skin:profile.skin.id};players.push(p);save()}
   $('name').value='';$('name').blur();choose(p)};
- const label=on=>$('sound').textContent=on?'Som: ligado':'Som: desligado';
- label(soundOn);$('sound').onclick=()=>label(toggleSound());
+ $('sound').onclick=()=>{toggleSound();renderPlayers()};
  play.onclick=start;
  renderPlayers()}

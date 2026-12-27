@@ -2,12 +2,13 @@
 import {W,H,delay} from './config.js';
 import {game} from './game.js';
 import {profile} from './storage.js';
+import {soundOn} from './audio.js';
 import {imgGifts,imgBig,imgTreats} from './sprites/items.js';
 
 // canvas, logical layout and the mapping from screen to logical coordinates
 export const cv=document.getElementById('c'),g=cv.getContext('2d');
 export const VW=340,VH=750,CELL=32,BX=10,BY=124;
-export const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},COIN_AREA={x:VW-90,y:76,w:90,h:28};
+export const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},MUSIC_BUTTON={x:VW/2+28,y:62,w:32,h:32},COIN_AREA={x:VW-90,y:76,w:90,h:28};
 export const view={k:1,ox:0,oy:0};
 
 export function resize(){const dpr=devicePixelRatio||1,sw=cv.clientWidth,sh=cv.clientHeight;cv.width=sw*dpr;cv.height=sh*dpr;
@@ -31,6 +32,12 @@ function house(x,y,theme){R(x,y-30,44,30,theme.house);R(x+8,y-22,10,10,'#ffd86b'
 
 // ---------- board ----------
 function text(s,x,y,size,align){g.fillStyle=profile.theme.ink;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(s,x,y)}
+// a music note, struck through while the music is off
+function musicButton(){const {x,y,w,h}=MUSIC_BUTTON,ink='#241418';
+ R(x,y,w,h,'#f4efe6');g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(x,y,w,h);
+ R(x+18,y+7,3,16,ink);R(x+21,y+7,5,4,ink);R(x+11,y+19,10,7,ink);
+ if(!soundOn){g.strokeStyle='#cc2f74';g.lineWidth=3;g.beginPath();g.moveTo(x+5,y+h-5);g.lineTo(x+w-5,y+5);g.stroke()}}
+
 export function draw(t){
  const {snake,prev,bonus,food,score,state,packed,face,acc}=game,{theme,skin,player,best}=profile,{k,ox,oy}=view;
  g.setTransform(1,0,0,1,0,0);R(0,0,cv.width,cv.height,theme.sky);
@@ -41,7 +48,7 @@ export function draw(t){
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
  if(state==='play'||state==='paused'){const {x,y,w,h}=PAUSE_BUTTON;
-  R(x,y,w,h,'#f4efe6');g.strokeStyle='#241418';g.lineWidth=2;g.strokeRect(x,y,w,h);R(x+13,y+7,5,h-14,'#241418');R(x+w-18,y+7,5,h-14,'#241418')}
+  R(x,y,w,h,'#f4efe6');g.strokeStyle='#241418';g.lineWidth=2;g.strokeRect(x,y,w,h);R(x+13,y+7,5,h-14,'#241418');R(x+w-18,y+7,5,h-14,'#241418');musicButton()}
  // discreet game name under the pause button
  g.globalAlpha=.6;text('papanetone.io',VW/2,111,11,'center');g.globalAlpha=1;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)R(BX+x*CELL,BY+y*CELL,CELL,CELL,(x+y)%2?theme.a:theme.b);
