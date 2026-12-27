@@ -23,5 +23,11 @@ const result=await page.evaluate(async()=>{
  return out});
 assert.deepStrictEqual(result,{wrap:{x:0,y:5},coins:1,state:'menu'});
 await page.waitForSelector('#menu:not([hidden])');
+// the big gift shows the score, grouping after grouping
+const labels=await page.evaluate(async()=>{const {game,step,reset}=await import('/js/game.js');reset();game.state='test';game.treeAt=1e9;const seen=[];
+ for(let round=0;round<3;round++){for(let i=0;i<4;i++){const h=game.snake[0];game.dir={x:1,y:0};game.queue=[];game.food={x:(h.x+1)%10,y:h.y};step()}
+  const h=game.snake[0];game.food={x:0,y:0};game.bonus={x:(h.x+1)%10,y:h.y,left:4000};step();game.treeAt=1e9;seen.push([game.score,game.packed])}
+ return seen});
+for(const [score,packed] of labels)assert.strictEqual(packed,score,'big gift differs from the score');
 await page.reload();assert.strictEqual(await page.textContent('#chips button'),'Ana');
 assert.deepStrictEqual(errors,[]);console.log('ok');await browser.close()})();
