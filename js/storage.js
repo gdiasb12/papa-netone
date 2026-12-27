@@ -1,6 +1,6 @@
 // everything saved on the device; keys and skin ids must not change
 import {themes} from './config.js';
-import {equippedSkin} from './sprites/skins.js';
+import {equippedSkin} from './sprites/characters.js';
 
 export const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 

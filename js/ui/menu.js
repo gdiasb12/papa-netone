@@ -2,7 +2,7 @@
 import {BONUS_PER_COIN,themes} from '../config.js';
 import {game,reset} from '../game.js';
 import {profile,store,save} from '../storage.js';
-import {skins,owns,equippedSkin} from '../sprites/skins.js';
+import {skins,owns,equippedSkin} from '../sprites/characters.js';
 
 const $=id=>document.getElementById(id);
 const menu=$('menu'),msg=$('msg'),play=$('play'),picker=$('themes'),chips=$('chips'),skinBox=$('skins'),rank=$('rank');

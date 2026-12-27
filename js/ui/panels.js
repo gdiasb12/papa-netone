@@ -2,7 +2,7 @@
 import {SQUASH,BONUS_PER_COIN} from '../config.js';
 import {game} from '../game.js';
 import {profile} from '../storage.js';
-import {skins} from '../sprites/skins.js';
+import {skins} from '../sprites/characters.js';
 import {showMenu} from './menu.js';
 
 const $=id=>document.getElementById(id);

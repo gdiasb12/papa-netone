@@ -1,7 +1,6 @@
 // boot and main loop
 import {reset,tick} from './game.js';
-import {resize} from './render/canvas.js';
-import {draw} from './render/board.js';
+import {resize,draw} from './render.js';
 import {initMenu} from './ui/menu.js';
 import {initPanels} from './ui/panels.js';
 import {initInput} from './input.js';

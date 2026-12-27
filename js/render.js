@@ -1,10 +1,35 @@
-import {W,H,delay} from '../config.js';
-import {game} from '../game.js';
-import {profile} from '../storage.js';
-import {imgGifts,imgBig,imgTreats} from '../sprites/items.js';
-import {cv,g,view,VW,VH,CELL,BX,BY,PAUSE_BUTTON,R} from './canvas.js';
-import {lights,tree,house} from './scenery.js';
+// canvas, scenery and board drawing
+import {W,H,delay} from './config.js';
+import {game} from './game.js';
+import {profile} from './storage.js';
+import {imgGifts,imgBig,imgTreats} from './sprites/items.js';
 
+// canvas, logical layout and the mapping from screen to logical coordinates
+export const cv=document.getElementById('c'),g=cv.getContext('2d');
+export const VW=340,VH=750,CELL=32,BX=10,BY=124;
+export const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},COIN_AREA={x:VW-90,y:76,w:90,h:28};
+export const view={k:1,ox:0,oy:0};
+
+export function resize(){const dpr=devicePixelRatio||1,sw=cv.clientWidth,sh=cv.clientHeight;cv.width=sw*dpr;cv.height=sh*dpr;
+ const s=Math.min(sw/VW,sh/VH);view.k=s*dpr;view.ox=(cv.width-VW*view.k)/2;view.oy=(cv.height-VH*view.k)/2}
+export const R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+export const hit=(e,a)=>{const dpr=devicePixelRatio||1,x=(e.clientX*dpr-view.ox)/view.k,y=(e.clientY*dpr-view.oy)/view.k;
+ return x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h};
+
+// ---------- scenery ----------
+function lights(t){const {k,ox,oy}=view,x0=-ox/k,x1=VW+ox/k,y0=8-oy/k,span=68,cols=['#ff4d5a','#ffd84d','#43e08a','#4cc3ff','#ff6fd0'];
+ let n=0;for(let x=x0;x<x1;x+=span){
+  g.strokeStyle='#1d3a2a';g.lineWidth=2;g.beginPath();g.moveTo(x,y0);g.quadraticCurveTo(x+span/2,y0+22,x+span,y0);g.stroke();
+  for(const u of [.17,.5,.83]){const bx=x+span*u,by=y0+44*u*(1-u),col=cols[n%5],on=(Math.floor(t/450)+n)%3!==0;n++;
+   if(on){g.globalAlpha=.28;g.fillStyle=col;g.beginPath();g.arc(bx,by+11,11,0,7);g.fill();g.globalAlpha=1}
+   R(bx-3,by,6,5,'#5c6b63');
+   g.fillStyle=col;g.globalAlpha=on?1:.4;g.beginPath();g.ellipse(bx,by+11,4.5,7,0,0,7);g.fill();g.globalAlpha=1;
+   if(on)R(bx-2,by+7,2,3,'#ffffff')}}}
+function tree(x,y,s,theme){R(x-s,y-s*2,s*2,s*2,'#6b4226');for(let t=0;t<3;t++)for(let r=0;r<4;r++){const w=(r+1+t)*s;R(x-w,y-s*2-(3-t)*s*3+r*s,w*2,s,theme.tree)}
+ R(x-s,y-s*15,s*2,s*2,'#f2d44e');[['#cc2f74',-2,-5],['#f2d44e',2,-8],['#2292b4',-1,-10],['#cc2f74',3,-4]].forEach(([c,i,j])=>R(x+i*s,y+j*s,s,s,c))}
+function house(x,y,theme){R(x,y-30,44,30,theme.house);R(x+8,y-22,10,10,'#ffd86b');R(x+28,y-20,9,20,'#3a2118');R(x+32,y-50,7,14,'#5a3020');for(let i=0;i<6;i++)R(x-4+i*4,y-34-i*4,52-i*8,4,'#fff')}
+
+// ---------- board ----------
 function text(s,x,y,size,align){g.fillStyle=profile.theme.ink;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(s,x,y)}
 export function draw(t){
  const {snake,prev,bonus,food,score,state,packed,face,acc}=game,{theme,skin,player,best}=profile,{k,ox,oy}=view;

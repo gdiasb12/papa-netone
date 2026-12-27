@@ -1,7 +1,7 @@
 // touch and keyboard controls
 import {game,turn} from './game.js';
 import {profile} from './storage.js';
-import {cv,hit,PAUSE_BUTTON,COIN_AREA} from './render/canvas.js';
+import {cv,hit,PAUSE_BUTTON,COIN_AREA} from './render.js';
 import {pause,openPanel,confirmPanel,isPanelOpen} from './ui/panels.js';
 
 const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};

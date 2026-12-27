@@ -1,5 +1,5 @@
 // every playable character, 36x42
-import {grid,ell,box,any,layer,px,rect,recolor,eyes} from './draw.js';
+import {grid,ell,box,any,layer,px,rect,recolor,eyes,toImage} from './draw.js';
 
 export function santa(){const m=grid(36,42);
  layer(m,any(ell(27,32,8,9),box(23,21,27,25,1)),'P');rect(m,'D',23,25,28,25);rect(m,'D',31,30,32,36);
@@ -128,3 +128,12 @@ export function ney(){const m=grid(36,42);
  px(m,'R',[27,35],[33,35],[28,39],[32,39],[30,40]);px(m,'H',[27,34],[33,34]);
  layer(m,any(box(26,29,30,33,1),box(30,29,34,33,1)),'R');rect(m,'R',29,31,31,32);px(m,'r',[30,31],[30,32]);px(m,'R',[29,33],[29,34],[31,33],[31,34]);
  return m}
+
+// ---------- skin list ----------
+// price 0 means the skin is free
+export const skins=[['noel','Nanai Poel',0,santa()],['classico','Papai Noelson',0,classicSanta()],['duende','Gnomio',0,elf()],['rabugento','Rabujo',0,grumpy()],
+ ['snowman','Boneve de Neco',5,snowman()],['cookie','Bicoito',5,cookie()],['custa','Custa-custa',10,custa(0),custa(1)],
+ ['reindeer','Cabrito das Neves',10,reindeer()],['ney','Nenino Mey',20,ney()]]
+ .map(([id,n,price,...frames])=>({id,n,price,frames:frames.map(toImage),get img(){return this.frames[0]}}));
+export const owns=(p,sk)=>!sk.price||!!(p&&p.owned&&p.owned.includes(sk.id));
+export const equippedSkin=(p,id)=>{const sk=skins.find(x=>x.id===id);return sk&&owns(p,sk)?sk:skins[0]};
