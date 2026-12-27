@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>papanetone.io</title>
-<meta name="claude:search" content="Jogo da cobrinha de Natal em pixel art para celular: o Papai Noel come panetones e puxa uma fila de presentes. Deslize para mover, escolha o cenário e tente bater o recorde.">
+<meta name="claude:search" content="Jogo da cobrinha de Natal em pixel art para celular: o Papai Noel come doces natalinos e puxa uma fila de presentes. Deslize para mover, escolha o cenário e tente bater o recorde.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#101c40;font-family:monospace;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
@@ -21,29 +21,41 @@ button{font:bold 16px monospace;border:3px solid #241418;border-radius:8px;curso
 #chips button,#add button{background:#fff;color:#241418;padding:6px 10px}
 #chips button[aria-pressed=true]{background:#cc2f74;color:#fff}
 #name{font:16px monospace;width:130px;padding:6px;border:3px solid #241418;border-radius:8px;user-select:text;-webkit-user-select:text}
-#skins button{background:#1b2f5c;padding:2px;width:56px;height:64px}
+#skins button{position:relative;background:#1b2f5c;padding:2px;width:48px;height:56px}
+#skins button small{position:absolute;right:0;bottom:0;background:#f2d44e;color:#241418;font-size:10px;padding:0 3px;border-radius:4px 0 4px 0}
+#skins button.locked img{filter:brightness(.45)}
 #skins button img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 #skins button[aria-pressed=true]{outline:4px solid #cc2f74}
 #play:disabled{opacity:.45;cursor:default}
 #rank{text-align:left;margin:12px 0 0;padding-left:28px}
 #rank:empty{display:none}
+#wallet{font-size:13px;margin-bottom:8px}
+#wallet:empty{display:none}
+#skinName{font-weight:bold;min-height:20px}
+#buy{background:#f2d44e;color:#241418;padding:8px 12px;margin:4px 0 10px}
+#buy:disabled{opacity:.5;cursor:default}
+footer{font-size:9px;opacity:.6;margin-top:12px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="menu"><div id="box">
 <h1>papanetone.io</h1>
-<p id="msg">Deslize o dedo para guiar o personagem. Cada panetone vira um presente. Não bata na parede!</p>
+<p id="msg">Deslize o dedo para guiar o personagem. Cada doce vira um presente. Não tropece na fila!</p>
 <div id="chips" class="row"></div>
 <form id="add" class="row"><input id="name" maxlength="12" placeholder="Novo nome" autocomplete="off" aria-label="Novo jogador"><button>Adicionar</button></form>
+<div id="wallet"></div>
 <div>Personagem</div><div id="skins" class="row"></div>
+<div id="skinName" aria-live="polite"></div>
+<button id="buy" hidden></button>
 <div>Cenário</div><div id="themes"></div>
 <button id="play">Jogar</button>
 <ol id="rank"></ol>
+<footer>By Laura, Isaque e Gabriel</footer>
 </div></div>
 <script>
 'use strict';
-const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a'};
+const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a',Z:'#a46a4e',z:'#804f39',J:'#efebdc',j:'#c2bba3',I:'#4fae6a',Q:'#57392a'};
 const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 const ell=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
 const box=(x0,y0,x1,y1,cut=0)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&!(cut&&(x==x0||x==x1)&&(y==y0||y==y1));
@@ -85,8 +97,7 @@ function panettone(){const m=grid(16,16);layer(m,any(ell(8,7,7,5.5),box(2,6,13,9
 // ---------- images ----------
 function toImage(m){const c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');
  m.forEach((r,j)=>r.forEach((k,i)=>{if(k!=='.'){x.fillStyle=C[k];x.fillRect(i,j,1,1)}}));return c}
-const imgPanettone=toImage(panettone()),
- imgGifts=[gift('P','Y','B'),gift('G','Y','P'),gift('B','A','P'),gift('Y','P','G')].map(toImage);
+const imgGifts=[gift('P','Y','B'),gift('G','Y','P'),gift('B','A','P'),gift('Y','P','G')].map(toImage);
 
 const themes=[
  {n:'Noite de Natal',sky:'#101c40',a:'#1b2f5c',b:'#203667',edge:'#f2d44e',snow:'#ffffff',tree:'#1f6e52',ground:'#dfeaf7',house:'#8a3b3b',ink:'#fff'},
@@ -116,7 +127,7 @@ function bigGift(){const m=grid(24,24);
  layer(m,any(box(4,1,11,8,1),box(2,3,11,6)),'B');layer(m,any(box(12,1,19,8,1),box(12,3,21,6)),'B');
  rect(m,'b',6,4,8,5);rect(m,'b',15,4,17,5);layer(m,box(10,5,13,9),'B');
  return m}
-const imgTrees=[yellowTree,greenTree].map(toImage),imgBig=toImage(bigGift());
+const imgBig=toImage(bigGift());
 
 // ---------- other skins (same size: 36x42) ----------
 const recolor=(m,map)=>m.map(r=>r.map(k=>map[k]||k));
@@ -150,13 +161,102 @@ function grumpy(){const m=grid(36,42);
  rect(m,'K',11,24,22,24);px(m,'K',[10,25],[23,25],[9,26],[24,26]);px(m,'H',[13,25],[20,25]);
  layer(m,box(6,27,27,30,1),'R');for(let x=9;x<26;x+=5)rect(m,'F',x,28,x+1,29);layer(m,box(22,29,26,36,1),'R');rect(m,'F',23,32,25,33);
  return m}
-const skins=[{id:'noel',n:'Noel',img:toImage(santa())},{id:'classico',n:'Noel clássico',img:toImage(classicSanta())},
- {id:'duende',n:'Duende',img:toImage(elf())},{id:'rabugento',n:'Rabujo',img:toImage(grumpy())}];
+// ---------- shop skins (36x42) ----------
+const eyes=(m,y,xs=[11,20])=>{for(const x of xs){rect(m,'E',x,y,x+2,y+3);px(m,'H',[x+1,y])}};
+function snowman(){const m=grid(36,42);
+ layer(m,ell(17,33,11,8.5),'F');layer(m,ell(17,23,8.5,6.5),'F');
+ rect(m,'f',9,37,11,38);rect(m,'f',22,38,25,38);
+ layer(m,any(box(2,22,8,23),box(2,19,3,22)),'c');layer(m,any(box(26,22,32,23),box(31,19,32,22)),'c');
+ layer(m,ell(17,13,8,7),'F');
+ eyes(m,11,[12,20]);layer(m,any(box(16,14,21,16),box(21,15,24,16)),'O');
+ for(const x of [13,15,18,20])px(m,'K',[x,x===13||x===20?17:18]);
+ layer(m,box(9,18,25,21,1),'R');layer(m,box(20,20,24,29,1),'R');rect(m,'F',21,26,23,27);
+ for(const y of [25,30,34])rect(m,'k',15,y,16,y+1);
+ layer(m,box(9,6,25,8),'k');layer(m,box(12,1,22,7,1),'k');rect(m,'R',13,5,21,5);
+ return m}
+function cookie(){const m=grid(36,42);
+ layer(m,any(ell(17,13,10,10),box(11,21,22,33),box(3,23,31,28,1),box(9,31,15,40,1),box(19,31,25,40,1)),'O');
+ eyes(m,10,[12,20]);rect(m,'R',9,15,10,16);rect(m,'R',24,15,25,16);
+ rect(m,'K',14,17,20,17);px(m,'K',[13,16],[21,16]);
+ for(const x of [5,28])for(let y=24;y<28;y++)px(m,'H',[x+(y%2),y]);
+ for(const x of [10,20])for(let i=0;i<5;i++)px(m,'H',[x+i,36+(i%2)]);
+ layer(m,any(box(12,20,16,23,1),box(18,20,22,23,1),box(16,21,18,22)),'R');
+ for(const [y,c] of [[25,'R'],[29,'V']]){rect(m,c,16,y,18,y+2);px(m,'H',[16,y])}
+ for(const x of [12,15,18,21])px(m,'H',[x,4],[x+1,5]);
+ return m}
+function reindeer(){const m=grid(36,42);
+ layer(m,any(box(7,3,9,13,1),box(3,5,8,7,1),box(4,1,6,6,1),box(10,6,13,8,1)),'y');
+ layer(m,any(box(24,3,26,13,1),box(25,5,30,7,1),box(27,1,29,6,1),box(20,6,23,8,1)),'y');
+ layer(m,box(10,35,15,40,1),'c');layer(m,box(19,35,24,40,1),'c');rect(m,'k',11,38,14,39);rect(m,'k',20,38,23,39);
+ layer(m,ell(17,30,9,8),'c');layer(m,ell(17,31,5,6),'o');
+ layer(m,any(ell(6,16,4,3),ell(28,16,4,3)),'c');
+ layer(m,ell(17,18,9.5,9),'c');layer(m,ell(17,23,6,5),'o');
+ eyes(m,14);layer(m,ell(17,21,3,2.6),'R');px(m,'H',[16,20]);rect(m,'K',15,25,19,25);
+ layer(m,box(9,27,25,29,1),'R');layer(m,ell(17,31,2.4,2.4),'Y');rect(m,'K',17,31,17,32);
+ return m}
+function ney(){const m=grid(36,42);
+ layer(m,box(10,34,14,40,1),'Z');layer(m,box(19,34,23,40,1),'Z');layer(m,box(9,37,15,40,1),'F');layer(m,box(18,37,24,40,1),'F');
+ layer(m,any(box(10,31,16,35,1),box(17,31,23,35,1)),'B');
+ layer(m,box(9,23,24,32,1),'Y');layer(m,box(5,24,10,28,1),'Y');layer(m,box(23,24,28,28,1),'Y');
+ layer(m,box(5,27,8,32,1),'Z');layer(m,box(25,27,28,32,1),'Z');rect(m,'V',13,23,20,24);
+ // shirt number 10
+ rect(m,'V',13,26,13,30);for(const x of [16,19])rect(m,'V',x,26,x,30);rect(m,'V',17,26,18,26);rect(m,'V',17,30,18,30);
+ layer(m,any(ell(17,17,6.8,8.6),box(9,16,11,19),box(23,16,25,19)),'Z');
+ for(const x of [13,20]){rect(m,'K',x,15,x+1,15);rect(m,'I',x,16,x+1,17);px(m,'H',[x,16]);px(m,'E',[x+1,17])}
+ rect(m,'Q',12,13,15,13);rect(m,'Q',19,13,22,13);
+ rect(m,'H',15,21,19,21);px(m,'K',[14,20],[20,20]);
+ // short curly platinum top in a single colour, with faded sides
+ const curls=[8,6,5,6,4,5,4,5,4,6,5,8];
+ layer(m,(x,y)=>x>=11&&x<=22&&y>=curls[x-11]&&y<=11,'J');
+ // low beard along the jaw, joined to the hair by the sideburns, and a thin moustache
+ const face=ell(17,17,6.8,8.6),cheeks=ell(17,17.5,5,6);
+ for(let y=17;y<=25;y++)for(let x=10;x<24;x++)if(face(x,y)&&!cheeks(x,y)&&m[y][x]!=='K')m[y][x]='Q';
+ rect(m,'J',11,12,11,15);rect(m,'J',22,12,22,15);rect(m,'Q',11,16,11,18);rect(m,'Q',22,16,22,18);
+ rect(m,'Q',15,20,19,20);rect(m,'Q',16,23,18,23);rect(m,'Q',14,24,20,24);
+ // soft hairline instead of a dark outline across the forehead
+ rect(m,'J',12,11,21,11);
+ // wreath ball: leafy ring with berries and a red bow
+ const ring=(x,y)=>ell(30.5,36.5,5.4,5.4)(x,y)&&!ell(30.5,36.5,1.8,1.8)(x,y);
+ layer(m,ring,'V');for(let y=31;y<42;y++)for(let x=25;x<36;x++)if(m[y][x]==='V'&&(x*3+y*5)%7<2)m[y][x]='v';
+ px(m,'R',[27,35],[33,35],[28,39],[32,39],[30,40]);px(m,'H',[27,34],[33,34]);
+ layer(m,any(box(26,29,30,33,1),box(30,29,34,33,1)),'R');rect(m,'R',29,31,31,32);px(m,'r',[30,31],[30,32]);px(m,'R',[29,33],[29,34],[31,33],[31,34]);
+ return m}
+// the light-string doll has two frames so its bulbs can blink
+function custa(frame){const m=grid(36,42),cols=['R','Y','N','B','P'];
+ layer(m,any(ell(17,13,9,9),box(11,21,22,33,1),box(4,23,30,26),box(11,32,14,40),box(19,32,22,40)),'v');
+ layer(m,ell(17,13,6.5,6.5),'Y');for(const x of [13,19]){rect(m,'K',x,11,x+2,13);px(m,'H',[x,11])}
+ rect(m,'K',14,16,20,16);px(m,'K',[13,15],[21,15]);
+ const spots=[[16,2],[10,5],[23,5],[7,12],[26,12],[9,19],[24,19],[3,23],[8,23],[25,23],[30,23],[12,22],[20,22],[16,25],[12,29],[20,29],[16,32],[11,35],[21,35],[11,39],[21,39]];
+ spots.forEach(([x,y],i)=>{const c=cols[(i+frame*2)%5];layer(m,box(x-1,y-1,x+2,y+2,1),c,false);px(m,(i+frame)%2?'H':c,[x,y])});
+ return m}
+
+// ---------- treats and wreath ----------
+function candyCane(){const m=grid(16,16);layer(m,any((x,y)=>ell(9,6,5.5,5)(x,y)&&!ell(9,6.5,2,2)(x,y)&&y<=6,box(4,5,7,14,1)),'F');
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(m[y][x]==='F'&&(x+y)%4<2)m[y][x]='R';return m}
+function starCookie(){const m=grid(16,16);
+ layer(m,any(box(6,1,9,5),box(5,3,10,6),box(1,5,14,8,1),box(3,7,12,10),box(3,10,7,14,1),box(8,10,12,14,1)),'O');
+ rect(m,'H',7,3,8,4);px(m,'H',[3,6],[12,6],[5,12],[10,12]);px(m,'R',[7,7],[8,8]);px(m,'V',[8,7],[7,8]);return m}
+function wreath(){const m=grid(24,30);
+ layer(m,(x,y)=>ell(12,17,11.5,11.5)(x,y)&&!ell(12,17,5,5)(x,y),'V');
+ for(let y=0;y<30;y++)for(let x=0;x<24;x++)if(m[y][x]==='V'&&(x*3+y*5)%7<2)m[y][x]='v';
+ for(const [x,y] of [[4,12],[18,12],[3,20],[19,20],[8,25],[15,25]]){rect(m,'R',x,y,x+1,y+1);px(m,'H',[x,y])}
+ layer(m,any(box(5,3,11,8,1),box(13,3,19,8,1),box(9,8,11,13,1),box(13,8,15,13,1)),'R');layer(m,box(10,4,14,9,1),'R');return m}
+
+// price 0 means the skin is free
+const skins=[['noel','Nanai Poel',0,santa()],['classico','Papai Noelson',0,classicSanta()],['duende','Gnomio',0,elf()],['rabugento','Rabujo',0,grumpy()],
+ ['snowman','Boneve de Neco',5,snowman()],['cookie','Bicoito',5,cookie()],['custa','Custa-custa',10,custa(0),custa(1)],
+ ['reindeer','Cabrito das Neves',10,reindeer()],['ney','Nenino Mey',20,ney()]]
+ .map(([id,n,price,...frames])=>({id,n,price,frames:frames.map(toImage),get img(){return this.frames[0]}}));
+const imgTreats=[panettone(),candyCane(),starCookie()].map(toImage),imgBonus=[yellowTree,greenTree,wreath()].map(toImage);
+const BONUS_PER_COIN=5;
+const owns=(p,sk)=>!sk.price||!!(p&&p.owned&&p.owned.includes(sk.id));
+const equippedSkin=(p,id)=>{const sk=skins.find(x=>x.id===id);return sk&&owns(p,sk)?sk:skins[0]};
 
 // ---------- players and ranking (this device only) ----------
 let players=[];try{const v=JSON.parse(store.get('jogadores'));if(Array.isArray(v))players=v.filter(p=>p&&typeof p.name==='string')}catch(e){}
 let player=players.find(p=>p.name===store.get('atual'))||players[0]||null;
-let skin=skins.find(s=>s.id===(player?player.skin:store.get('skin')))||skins[0];
+let skin=equippedSkin(player,player?player.skin:store.get('skin'));
+let viewed=skin; // skin selected in the menu, possibly still locked
 let best=player?player.best:0;
 const save=()=>store.set('jogadores',JSON.stringify(players));
 
@@ -166,14 +266,17 @@ let bonus=null,treeAt,packed,trees=0;
 let snake,prev,dir,queue,food,score,state='menu',acc=0,last=0;
 const same=(a,b)=>a.x===b.x&&a.y===b.y;
 function placeFood(){const free=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!snake.some(s=>s.x===x&&s.y===y)&&!(bonus&&bonus.x===x&&bonus.y===y))free.push({x,y});
- return free[Math.floor(Math.random()*free.length)]||null}
+ const c=free[Math.floor(Math.random()*free.length)];
+ return c?{...c,type:Math.floor(Math.random()*imgTreats.length)}:null}
 function reset(){snake=[{x:4,y:9},{x:3,y:9}];prev=snake.map(s=>({...s}));dir={x:1,y:0};queue=[];score=0;face=1;acc=0;bonus=null;treeAt=SQUASH;packed=0;food=placeFood()}
 let face=1;
 // the tree blinks in a corner for 3 to 5 seconds, then jumps to another one
 function placeTree(){const free=CORNERS.filter(c=>!(bonus&&same(c,bonus))&&!(food&&same(c,food))&&!snake.some(s=>same(s,c)));
  if(!free.length){bonus=null;return}
  const c=free[Math.floor(Math.random()*free.length)];
- bonus={x:c.x,y:c.y,left:3000+Math.random()*2000,img:imgTrees[trees++%2]}}
+ bonus={x:c.x,y:c.y,left:3000+Math.random()*2000,img:imgBonus[trees++%imgBonus.length]}}
+// every 5 trees or wreaths collected are worth one coin
+function collectBonus(){player.trees=(player.trees||0)+1;if(player.trees%BONUS_PER_COIN===0)player.coins=(player.coins||0)+1;save()}
 // packs every gift in the tail into one big gift
 function squash(){packed+=snake.length-1;snake.length=2;prev.length=2;bonus=null;treeAt=score+SQUASH}
 const delay=()=>Math.max(110,260-score*4);
@@ -181,17 +284,18 @@ function turn(x,y){if(state!=='play')return;const d=queue.length?queue[queue.len
  if((d.x===x&&d.y===y)||(d.x===-x&&d.y===-y)||queue.length>1)return;queue.push({x,y})}
 function step(){
  if(queue.length)dir=queue.shift();if(dir.x)face=dir.x;
- const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ // leaving one edge brings the player back on the opposite one
+ const head={x:(snake[0].x+dir.x+W)%W,y:(snake[0].y+dir.y+H)%H};
  const eats=food&&same(head,food);
  const body=eats?snake:snake.slice(0,-1); // the tail tip moves away on this step
- if(head.x<0||head.y<0||head.x>=W||head.y>=H||body.some(s=>same(s,head)))return end('Ho ho... bateu!');
+ if(body.some(s=>same(s,head)))return end('Ho ho... tropeçou nos presentes!');
  prev=snake.map(s=>({...s}));
  snake.unshift(head);
  if(eats){prev.push({...prev[prev.length-1]});score++;
   if(score>best){best=score;player.best=score;save()}
   food=placeFood();if(!food)return end('Você entregou o Natal inteiro!')}
  else snake.pop();
- if(bonus&&same(head,bonus))squash();
+ if(bonus&&same(head,bonus)){collectBonus();squash()}
  if(!bonus&&score>=treeAt)placeTree();
 }
 function end(text){state='menu';prev=snake.map(s=>({...s}));
@@ -225,25 +329,35 @@ function draw(t){
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
  text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
+ if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
+  text((player.coins||0)+'',x-18,92,13,'right')}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)R(BX+x*CELL,BY+y*CELL,CELL,CELL,(x+y)%2?theme.a:theme.b);
  g.strokeStyle=theme.edge;g.lineWidth=5;g.strokeRect(BX-2.5,BY-2.5,W*CELL+5,H*CELL+5);
  const ground=VH-22;for(let i=-Math.ceil(ox/k/20)*20;i<VW+ox/k;i+=20)R(i,ground-(i%60?0:6),21,30+oy/k,theme.ground);
  tree(34,VH-14,3);tree(74,VH-8,2);house(140,VH-14);tree(250,VH-8,2);tree(304,VH-14,3);
+ g.fillStyle='#4a5a6e';g.font='8px monospace';g.textAlign='center';g.fillText('By Laura, Isaque e Gabriel',VW/2,VH-3);
  const f=state==='play'?Math.min(acc/delay(),1):1;
- const pos=i=>({x:BX+(prev[i].x+(snake[i].x-prev[i].x)*f)*CELL,y:BY+(prev[i].y+(snake[i].y-prev[i].y)*f)*CELL});
- for(let i=snake.length-1;i>0;i--){const p=pos(i);
-  if(i===1&&packed){const d=CELL*1.5;g.drawImage(imgBig,p.x+(CELL-d)/2,p.y+CELL-d,d,d);
+ // shortest step between two cells on a board that wraps around
+ const delta=(a,b,size)=>{const d=b-a;return d>1?d-size:d<-1?d+size:d};
+ // draws one segment; while it crosses an edge it is drawn on both sides, clipped to the board
+ const segment=(i,paint)=>{const a=prev[i],b=snake[i],dx=delta(a.x,b.x,W),dy=delta(a.y,b.y,H);
+  const x=BX+(a.x+dx*f)*CELL,y=BY+(a.y+dy*f)*CELL;
+  if(dx===b.x-a.x&&dy===b.y-a.y)return paint(x,y);
+  g.save();g.beginPath();g.rect(BX,BY-36,W*CELL,H*CELL+36);g.clip();
+  paint(x,y);paint(x-Math.sign(dx)*W*CELL,y-Math.sign(dy)*H*CELL);g.restore()};
+ for(let i=snake.length-1;i>0;i--)segment(i,(x,y)=>{
+  if(i===1&&packed){const d=CELL*1.5;g.drawImage(imgBig,x+(CELL-d)/2,y+CELL-d,d,d);
    g.fillStyle='#fff';g.strokeStyle='#241418';g.lineWidth=3;g.font='bold 12px monospace';g.textAlign='center';
-   g.strokeText(packed,p.x+CELL/2,p.y+CELL-6);g.fillText(packed,p.x+CELL/2,p.y+CELL-6)}
-  else g.drawImage(imgGifts[(i-1)%4],p.x,p.y,CELL,CELL)}
- const h=pos(0),sW=skin.img.width*1.6,sH=skin.img.height*1.6;
- g.save();g.translate(h.x+CELL/2,h.y+CELL);g.scale(face,1);g.drawImage(skin.img,-sW/2,-sH+3,sW,sH);g.restore();
+   g.strokeText(packed,x+CELL/2,y+CELL-6);g.fillText(packed,x+CELL/2,y+CELL-6)}
+  else g.drawImage(imgGifts[(i-1)%4],x,y,CELL,CELL)});
+ const img=skin.frames[Math.floor(t/300)%skin.frames.length],sW=img.width*1.6,sH=img.height*1.6;
+ segment(0,(x,y)=>{g.save();g.translate(x+CELL/2,y+CELL);g.scale(face,1);g.drawImage(img,-sW/2,-sH+3,sW,sH);g.restore()});
  // bonus tree: blinks in the corner, faster during the last second
  if(bonus){const on=Math.floor(t/(bonus.left<1000?90:220))%2===0,x=BX+bonus.x*CELL+CELL/2,y=BY+bonus.y*CELL+CELL;
   g.globalAlpha=on?.45:.12;g.fillStyle='#fff';g.fillRect(x-CELL/2,y-CELL,CELL,CELL);
   g.globalAlpha=on?1:.35;g.drawImage(bonus.img,x-19,y-46,38,47.5);g.globalAlpha=1}
- // panettone on top, so the player never hides it
- if(food){const b=Math.sin(t/200)*2;g.drawImage(imgPanettone,BX+food.x*CELL,BY+food.y*CELL+b,CELL,CELL)}
+ // treat on top, so the player never hides it
+ if(food){const b=Math.sin(t/200)*2;g.drawImage(imgTreats[food.type||0],BX+food.x*CELL,BY+food.y*CELL+b,CELL,CELL)}
 }
 function loop(t){const dt=Math.min(t-last,100);last=t;
  if(state==='play'){if(bonus&&(bonus.left-=dt)<=0)placeTree();acc+=dt;if(acc>=delay()){acc-=delay();step()}}
@@ -267,11 +381,21 @@ function renderPlayers(){
  chips.replaceChildren(...players.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.setAttribute('aria-pressed',p===player);
   b.onclick=()=>choose(p);return b}));
  rank.replaceChildren(...[...players].sort((a,b)=>b.best-a.best).slice(0,5).map(p=>{const li=document.createElement('li');li.textContent=p.name+': '+p.best;return li}));
- [...skinBox.children].forEach((b,i)=>b.setAttribute('aria-pressed',skins[i]===skin));
+ [...skinBox.children].forEach((b,i)=>{const sk=skins[i],locked=!owns(player,sk);
+  b.setAttribute('aria-pressed',sk===viewed);b.classList.toggle('locked',locked);b.lastChild.hidden=!locked});
+ const coins=player&&player.coins||0,left=BONUS_PER_COIN-(player&&player.trees||0)%BONUS_PER_COIN;
+ $('wallet').textContent=player?'Moedas: '+coins+' · faltam '+left+(left>1?' enfeites':' enfeite')+' para a próxima':'';
+ $('skinName').textContent=viewed.n+(owns(player,viewed)?'':' (bloqueado)');
+ $('buy').hidden=!player||owns(player,viewed);$('buy').disabled=coins<viewed.price;
+ $('buy').textContent=coins<viewed.price?'Custa '+viewed.price+' moedas':'Desbloquear por '+viewed.price+' moedas';
  play.disabled=!player}
-function choose(p){player=p;best=p.best;skin=skins.find(s=>s.id===p.skin)||skins[0];score=0;store.set('atual',p.name);renderPlayers()}
-skins.forEach(s=>{const b=document.createElement('button'),i=new Image();i.src=s.img.toDataURL();i.alt=s.n;b.title=s.n;b.appendChild(i);
- b.onclick=()=>{skin=s;store.set('skin',s.id);if(player){player.skin=s.id;save()}renderPlayers()};skinBox.appendChild(b)});
+function choose(p){player=p;best=p.best;skin=viewed=equippedSkin(p,p.skin);score=0;store.set('atual',p.name);renderPlayers()}
+function equip(sk){skin=sk;store.set('skin',sk.id);if(player){player.skin=sk.id;save()}}
+skins.forEach(sk=>{const b=document.createElement('button'),i=new Image(),tag=document.createElement('small');
+ i.src=sk.img.toDataURL();i.alt=sk.n;b.title=sk.n;tag.textContent=sk.price;b.append(i,tag);
+ b.onclick=()=>{viewed=sk;if(owns(player,sk))equip(sk);renderPlayers()};skinBox.appendChild(b)});
+$('buy').onclick=()=>{if(!player||owns(player,viewed)||(player.coins||0)<viewed.price)return;
+ player.coins-=viewed.price;player.owned=[...player.owned||[],viewed.id];equip(viewed);renderPlayers()};
 $('add').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
  let p=players.find(q=>q.name.toLowerCase()===name.toLowerCase());
  // the first player inherits the record from the previous version

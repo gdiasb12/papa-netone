@@ -1,6 +1,6 @@
 # papanetone.io 🎄
 
-O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete panetones e puxe uma fila de presentes cada vez maior, sem bater nas paredes.
+O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete doces natalinos e puxe uma fila de presentes cada vez maior, sem tropeçar nela.
 
 **[▶ Jogar agora](https://gdiasb12.github.io/papa-netone/)**
 
@@ -12,17 +12,28 @@ O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete pane
 | --- | --- | --- |
 | Mudar de direção | Deslizar o dedo | Setas ou WASD |
 
-- Cada panetone vale 1 ponto, adiciona um presente à fila e deixa o jogo um pouco mais rápido.
-- A partida termina ao bater na parede ou na própria fila.
-- **Árvore bônus:** a partir de 5 pontos, uma árvore piscante surge em um dos cantos. Alcance-a para juntar toda a fila em um único presentão e ganhar espaço. Ela volta 5 pontos depois de cada junção.
+- Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, adiciona um presente à fila e deixa o jogo um pouco mais rápido.
+- Ao sair por uma borda, você volta pelo lado oposto.
+- A partida termina ao bater na própria fila.
+- **Itens bônus:** a partir de 5 pontos, uma árvore ou guirlanda piscante surge em um dos cantos. Alcance-a para juntar toda a fila em um único presentão. Ela volta 5 pontos depois de cada junção.
+
+## Moedas e personagens
+
+A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
+
+| Personagem | Preço |
+| --- | --- |
+| Nanai Poel, Papai Noelson, Gnomio e Rabujo | Liberados |
+| Boneve de Neco e Bicoito | 5 moedas |
+| Custa-custa e Cabrito das Neves | 10 moedas |
+| Nenino Mey | 20 moedas |
 
 ## Recursos
 
-- **Quatro personagens:** Noel, Noel clássico, Duende e Rabujo.
 - **Quatro cenários:** Noite de Natal, Neve, Vermelho festivo e Verde pinheiro.
-- **Ranking por jogador:** cadastre nomes e compare os recordes. Os dados ficam salvos somente no aparelho.
+- **Ranking por jogador:** cada nome tem seu recorde, suas moedas e seus personagens. Os dados ficam salvos somente no aparelho.
 - **Feito para o celular:** tela em pé e controle por gestos.
-- **Pixel art própria**, desenhada por código, a partir de um desenho de Natal colorido à mão.
+- **Pixel art própria**, desenhada por código. O Nanai Poel nasceu de um desenho de Natal colorido à mão.
 
 ## Tecnologia
 
@@ -36,3 +47,7 @@ cd papa-netone
 ```
 
 Abra o `index.html` no navegador.
+
+## Autores
+
+Laura, Isaque e Gabriel.
