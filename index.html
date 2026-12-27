@@ -201,12 +201,13 @@ function ney(){const m=grid(36,42);
  layer(m,box(5,27,8,32,1),'Z');layer(m,box(25,27,28,32,1),'Z');rect(m,'V',13,23,20,24);
  // shirt number 10
  rect(m,'V',13,26,13,30);for(const x of [16,19])rect(m,'V',x,26,x,30);rect(m,'V',17,26,18,26);rect(m,'V',17,30,18,30);
- layer(m,any(ell(17,17,8.5,8),box(7,16,9,19),box(25,16,27,19)),'Z');
+ layer(m,any(ell(17,17,6.8,8.6),box(9,16,11,19),box(23,16,25,19)),'Z');
  for(const x of [13,20]){rect(m,'K',x,15,x+1,15);rect(m,'I',x,16,x+1,17);px(m,'H',[x,16]);px(m,'E',[x+1,17])}
  rect(m,'z',12,13,14,13);rect(m,'z',20,13,22,13);
  rect(m,'H',15,21,19,21);px(m,'K',[14,20],[20,20]);rect(m,'z',15,23,19,24);
  // platinum hair on the sides, with a tall and narrow mohawk-shaped Santa hat in the middle
- layer(m,(x,y)=>y<=12&&ell(17,13,9.5,7.5)(x,y),'J');for(const x of [10,12,22,24])px(m,'j',[x,10],[x+1,11]);
+ layer(m,(x,y)=>y<=12&&ell(17,13,7.8,7.5)(x,y),'J');for(const x of [11,12,21,22])px(m,'j',[x,10],[x+1,11]);
+ rect(m,'J',11,12,11,15);rect(m,'J',22,12,22,15);px(m,'j',[11,14],[11,16],[22,14],[22,16]);
  layer(m,any(box(14,2,20,12,1),box(15,0,19,3),box(19,0,23,3,1)),'R');
  for(const y of [4,7,10])px(m,'r',[15,y],[16,y-1]);
  layer(m,ell(24.5,3,2.6,2.6),'F');
