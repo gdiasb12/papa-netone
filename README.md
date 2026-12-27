@@ -13,7 +13,7 @@ O clássico jogo da cobrinha em versão natalina: guie o Papai Noel, colete doce
 | Mudar de direção | Deslizar o dedo | Setas ou WASD |
 | Pausar | Botão de pausa | Esc ou P |
 
-- Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, e adiciona um presente à fila. O jogo acelera um pouco a cada 15 pontos, até os 60.
+- Panetones, bengalinhas e biscoitos aparecem aleatoriamente. Cada doce vale 1 ponto, e adiciona um presente à fila. O jogo acelera um pouco aos 5, 10, 20 e 40 pontos, quando chega à velocidade máxima.
 - Ao sair por uma borda, você volta pelo lado oposto.
 - A partida termina ao bater na própria fila.
 - **Itens bônus:** a partir de 5 pontos, uma árvore ou guirlanda piscante surge em um dos cantos. Alcance-a para juntar toda a fila em um único presentão. Ela volta 5 pontos depois de cada junção.
@@ -36,18 +36,14 @@ A cada 3 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na mo
 - **Feito para o celular:** tela em pé e controle por gestos.
 - **Pixel art própria**, desenhada por código. O Nanai Poel nasceu de um desenho de Natal colorido à mão.
 
-## Tecnologia
-
-HTML, CSS e JavaScript puro, com Canvas. Todo o jogo está em um único `index.html`, sem dependências, build ou servidor.
-
 ## Desenvolvimento
 
-```bash
-git clone https://github.com/gdiasb12/papa-netone.git
-cd papa-netone
-```
+HTML, CSS e JavaScript puro (ES modules), com Canvas. Sem dependências nem build.
 
-Abra o `index.html` no navegador.
+```bash
+python3 -m http.server   # abra http://localhost:8000
+node tests/smoke.js      # teste no navegador (requer Playwright)
+```
 
 ## Autores
 

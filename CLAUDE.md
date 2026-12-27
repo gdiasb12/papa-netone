@@ -1,6 +1,8 @@
 # papanetone.io
 
-Christmas snake game. A single `index.html` with plain HTML, CSS and JavaScript (Canvas). No build, no dependencies.
+Christmas snake game. Plain HTML, CSS and JavaScript ES modules (Canvas). No build, no dependencies.
+
+`js/game.js` holds the rules, `js/render.js` the drawing, `js/ui/` the menu and panels, `js/sprites/` the pixel art. Run `node tests/smoke.js` after a change.
 
 ## Conventions
 

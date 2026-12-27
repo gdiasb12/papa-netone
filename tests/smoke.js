@@ -1,0 +1,27 @@
+// browser smoke test: node tests/smoke.js (needs playwright)
+const {chromium,devices}=require('playwright');const assert=require('assert');const path=require('path');
+const root=path.join(__dirname,'..');
+(async()=>{const browser=await chromium.launch();const page=await browser.newPage({...devices['iPhone 13']});const errors=[];
+page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()));
+// ES modules need http: serve the repository without starting a server
+await page.route('http://game/**',r=>r.fulfill({path:path.join(root,new URL(r.request().url()).pathname.replace(/\/$/,'/index.html'))}));
+await page.goto('http://game/');
+const delays=await page.evaluate(async()=>{const {delay}=await import('/js/config.js');return [0,4,5,10,20,39,40,99].map(delay)});
+assert.deepStrictEqual(delays,[260,260,230,200,170,170,140,140]);
+await page.fill('#name','Ana');await page.press('#name','Enter');
+await page.click('#skins button[title="Nenino Mey"]');assert(await page.isDisabled('#buy'));
+await page.click('#wallet');assert((await page.textContent('#panelText')).includes('ganha 1 moeda'));await page.click('#panelOk');
+await page.click('#play');await page.keyboard.press('Escape');assert.strictEqual(await page.textContent('#panelTitle'),'Pausa');
+await page.click('#panelOk');
+const result=await page.evaluate(async()=>{
+ const {game,step}=await import('/js/game.js'),{profile}=await import('/js/storage.js');
+ game.state='test';const out={};
+ game.snake=[{x:9,y:5},{x:8,y:5}];game.prev=game.snake.slice();game.dir={x:1,y:0};game.queue=[];game.food={x:2,y:2};step();out.wrap=game.snake[0];
+ for(let i=0;i<3;i++){game.snake=[{x:4,y:9},{x:3,y:9}];game.prev=game.snake.slice();game.dir={x:1,y:0};game.food={x:0,y:0};game.bonus={x:5,y:9,left:4000};step()}
+ out.coins=profile.player.coins;
+ game.snake=[{x:5,y:5},{x:5,y:6},{x:4,y:6},{x:4,y:5},{x:3,y:5}];game.prev=game.snake.slice();game.dir={x:-1,y:0};step();out.state=game.state;
+ return out});
+assert.deepStrictEqual(result,{wrap:{x:0,y:5},coins:1,state:'menu'});
+await page.waitForSelector('#menu:not([hidden])');
+await page.reload();assert.strictEqual(await page.textContent('#chips button'),'Ana');
+assert.deepStrictEqual(errors,[]);console.log('ok');await browser.close()})();
