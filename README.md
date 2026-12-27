@@ -26,7 +26,7 @@ A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
 | Noel, Noel clássico, Duende e Rabujo | Liberados |
 | Boneco de Neve e Biscoito | 5 moedas |
 | Custa-custa e Rena | 10 moedas |
-| Menino Ney | 20 moedas |
+| Nenino Mey | 20 moedas |
 
 ## Recursos
 
