@@ -55,7 +55,7 @@ footer{font-size:9px;opacity:.6;margin-top:12px}
 </div></div>
 <script>
 'use strict';
-const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a',Z:'#bb8165',z:'#96604a',J:'#efebdc',j:'#c2bba3',I:'#8fd8c4'};
+const C={K:'#241418',P:'#cc2f74',D:'#96205a',G:'#2f9e72',g:'#1c6e4e',L:'#5cc596',B:'#2292b4',b:'#176681',Y:'#f2d44e',S:'#85493a',s:'#62301f',W:'#ffffff',E:'#120c0c',O:'#c9802f',o:'#f0b964',U:'#5a1f2e',A:'#8fd3e6',T:'#2f9e72',R:'#d62f3a',r:'#99202b',F:'#f7f7f7',f:'#c3ccd6',H:'#ffffff',k:'#2b2b33',M:'#f1b98f',m:'#d4936a',V:'#3d9b45',v:'#2a7233',N:'#8ac34a',c:'#8a5a2b',y:'#d4ad2a',Z:'#a46a4e',z:'#804f39',J:'#efebdc',j:'#c2bba3',I:'#4fae6a'};
 const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 const ell=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
 const box=(x0,y0,x1,y1,cut=0)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&!(cut&&(x==x0||x==x1)&&(y==y0||y==y1));
@@ -202,19 +202,21 @@ function ney(){const m=grid(36,42);
  // shirt number 10
  rect(m,'V',13,26,13,30);for(const x of [16,19])rect(m,'V',x,26,x,30);rect(m,'V',17,26,18,26);rect(m,'V',17,30,18,30);
  layer(m,any(ell(17,17,8.5,8),box(7,16,9,19),box(25,16,27,19)),'Z');
- for(const x of [12,20]){rect(m,'K',x,14,x+2,14);rect(m,'I',x,15,x+2,18);rect(m,'E',x+1,16,x+1,17);px(m,'H',[x,15])}
- rect(m,'z',11,12,14,12);rect(m,'z',20,12,23,12);
+ for(const x of [13,20]){rect(m,'K',x,15,x+1,15);rect(m,'I',x,16,x+1,17);px(m,'H',[x,16]);px(m,'E',[x+1,17])}
+ rect(m,'z',12,13,14,13);rect(m,'z',20,13,22,13);
  rect(m,'H',15,21,19,21);px(m,'K',[14,20],[20,20]);rect(m,'z',15,23,19,24);
- layer(m,any(box(9,7,25,12,1),box(12,4,23,8,1)),'J');rect(m,'j',14,6,20,6);px(m,'j',[18,4],[19,5],[21,7],[13,8],[11,9],[23,9]);
- layer(m,any(box(17,1,27,5,1),box(24,3,30,8,1)),'R');layer(m,box(16,5,26,7,1),'F');layer(m,ell(30,10,2.6,2.6),'F');
+ // platinum hair on the sides, with a tall and narrow mohawk-shaped Santa hat in the middle
+ layer(m,(x,y)=>y<=12&&ell(17,13,9.5,7.5)(x,y),'J');for(const x of [10,12,22,24])px(m,'j',[x,10],[x+1,11]);
+ layer(m,any(box(14,2,20,12,1),box(15,0,19,3),box(19,0,23,3,1)),'R');
+ for(const y of [4,7,10])px(m,'r',[15,y],[16,y-1]);
+ layer(m,ell(24.5,3,2.6,2.6),'F');
  layer(m,ell(31,37,4.5,4.5),'F');rect(m,'K',30,36,32,38);px(m,'K',[28,35],[34,35],[31,40]);
  return m}
 // the light-string doll has two frames so its bulbs can blink
-function custa(frame,yellowFace){const m=grid(36,42),cols=['R','Y','N','B','P'];
+function custa(frame){const m=grid(36,42),cols=['R','Y','N','B','P'];
  layer(m,any(ell(17,13,9,9),box(11,21,22,33,1),box(4,23,30,26),box(11,32,14,40),box(19,32,22,40)),'v');
- const face=yellowFace?'Y':'k',ink=yellowFace?'K':'Y';
- layer(m,ell(17,13,6.5,6.5),face);for(const x of [13,19]){rect(m,ink,x,11,x+2,13);px(m,'H',[x,11])}
- rect(m,ink,14,16,20,16);px(m,ink,[13,15],[21,15]);
+ layer(m,ell(17,13,6.5,6.5),'Y');for(const x of [13,19]){rect(m,'K',x,11,x+2,13);px(m,'H',[x,11])}
+ rect(m,'K',14,16,20,16);px(m,'K',[13,15],[21,15]);
  const spots=[[16,2],[10,5],[23,5],[7,12],[26,12],[9,19],[24,19],[3,23],[8,23],[25,23],[30,23],[12,22],[20,22],[16,25],[12,29],[20,29],[16,32],[11,35],[21,35],[11,39],[21,39]];
  spots.forEach(([x,y],i)=>{const c=cols[(i+frame*2)%5];layer(m,box(x-1,y-1,x+2,y+2,1),c,false);px(m,(i+frame)%2?'H':c,[x,y])});
  return m}
