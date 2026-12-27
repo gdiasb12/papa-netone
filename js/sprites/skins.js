@@ -1,12 +1,5 @@
 import {toImage} from './draw.js';
-import {santa,classicSanta} from './characters/santa.js';
-import {elf} from './characters/elf.js';
-import {grumpy} from './characters/grumpy.js';
-import {snowman} from './characters/snowman.js';
-import {cookie} from './characters/cookie.js';
-import {custa} from './characters/custa-custa.js';
-import {reindeer} from './characters/reindeer.js';
-import {ney} from './characters/nenino-mey.js';
+import {santa,classicSanta,elf,grumpy,snowman,cookie,custa,reindeer,ney} from './characters.js';
 
 // price 0 means the skin is free
 export const skins=[['noel','Nanai Poel',0,santa()],['classico','Papai Noelson',0,classicSanta()],['duende','Gnomio',0,elf()],['rabugento','Rabujo',0,grumpy()],
