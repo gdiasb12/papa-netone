@@ -215,7 +215,11 @@ function ney(){const m=grid(36,42);
  rect(m,'Q',15,20,19,20);rect(m,'Q',16,23,18,23);rect(m,'Q',14,24,20,24);
  // soft hairline instead of a dark outline across the forehead
  rect(m,'J',12,11,21,11);
- layer(m,ell(31,37,4.5,4.5),'F');rect(m,'K',30,36,32,38);px(m,'K',[28,35],[34,35],[31,40]);
+ // wreath ball: leafy ring with berries and a red bow
+ const ring=(x,y)=>ell(30.5,36.5,5.4,5.4)(x,y)&&!ell(30.5,36.5,1.8,1.8)(x,y);
+ layer(m,ring,'V');for(let y=31;y<42;y++)for(let x=25;x<36;x++)if(m[y][x]==='V'&&(x*3+y*5)%7<2)m[y][x]='v';
+ px(m,'R',[27,35],[33,35],[28,39],[32,39],[30,40]);px(m,'H',[27,34],[33,34]);
+ layer(m,any(box(26,29,30,33,1),box(30,29,34,33,1)),'R');rect(m,'R',29,31,31,32);px(m,'r',[30,31],[30,32]);px(m,'R',[29,33],[29,34],[31,33],[31,34]);
  return m}
 // the light-string doll has two frames so its bulbs can blink
 function custa(frame){const m=grid(36,42),cols=['R','Y','N','B','P'];
@@ -239,9 +243,9 @@ function wreath(){const m=grid(24,30);
  layer(m,any(box(5,3,11,8,1),box(13,3,19,8,1),box(9,8,11,13,1),box(13,8,15,13,1)),'R');layer(m,box(10,4,14,9,1),'R');return m}
 
 // price 0 means the skin is free
-const skins=[['noel','Nanai Poel',0,santa()],['classico','Noel clássico',0,classicSanta()],['duende','Duende',0,elf()],['rabugento','Rabujo',0,grumpy()],
- ['snowman','Boneco de Neve',5,snowman()],['cookie','Biscoito',5,cookie()],['custa','Custa-custa',10,custa(0),custa(1)],
- ['reindeer','Rena',10,reindeer()],['ney','Nenino Mey',20,ney()]]
+const skins=[['noel','Nanai Poel',0,santa()],['classico','Papai Noelson',0,classicSanta()],['duende','Gnomio',0,elf()],['rabugento','Rabujo',0,grumpy()],
+ ['snowman','Boneve de Neco',5,snowman()],['cookie','Bicoito',5,cookie()],['custa','Custa-custa',10,custa(0),custa(1)],
+ ['reindeer','Cabrito das Neves',10,reindeer()],['ney','Nenino Mey',20,ney()]]
  .map(([id,n,price,...frames])=>({id,n,price,frames:frames.map(toImage),get img(){return this.frames[0]}}));
 const imgTreats=[panettone(),candyCane(),starCookie()].map(toImage),imgBonus=[yellowTree,greenTree,wreath()].map(toImage);
 const BONUS_PER_COIN=5;

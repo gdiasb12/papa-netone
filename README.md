@@ -23,9 +23,9 @@ A cada 5 árvores ou guirlandas capturadas, o jogador ganha 1 moeda.
 
 | Personagem | Preço |
 | --- | --- |
-| Nanai Poel, Noel clássico, Duende e Rabujo | Liberados |
-| Boneco de Neve e Biscoito | 5 moedas |
-| Custa-custa e Rena | 10 moedas |
+| Nanai Poel, Papai Noelson, Gnomio e Rabujo | Liberados |
+| Boneve de Neco e Bicoito | 5 moedas |
+| Custa-custa e Cabrito das Neves | 10 moedas |
 | Nenino Mey | 20 moedas |
 
 ## Recursos
