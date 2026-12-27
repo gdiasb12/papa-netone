@@ -37,6 +37,8 @@ export function draw(t){
  g.setTransform(k,0,0,k,ox,oy);g.imageSmoothingEnabled=false;
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
+ // discreet game name between the lights and the score
+ g.globalAlpha=.6;text('papanetone.io',VW/2,52,12,'center');g.globalAlpha=1;
  text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
