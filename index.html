@@ -380,7 +380,7 @@ const hit=(e,a)=>{const dpr=devicePixelRatio||1,x=(e.clientX*dpr-ox)/k,y=(e.clie
 let panelKind=null; // 'pause', 'coins' or null
 function openPanel(kind){panelKind=kind;const el=id=>document.getElementById(id);
  el('panelTitle').textContent=kind==='pause'?'Pausa':'Moedas';
- el('panelText').textContent=kind==='pause'?'O Natal espera por você.':coinHelp();
+ el('panelText').textContent=kind==='pause'?'Você está com '+score+(score===1?' ponto.':' pontos.'):coinHelp();
  el('panelOk').textContent=kind==='pause'?'Continuar':'Entendi';
  el('panelQuit').hidden=kind!=='pause';el('panel').hidden=false}
 function closePanel(){panelKind=null;document.getElementById('panel').hidden=true}
