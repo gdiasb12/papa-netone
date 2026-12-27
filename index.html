@@ -48,44 +48,44 @@ const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 const ell=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
 const box=(x0,y0,x1,y1,cut=0)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&!(cut&&(x==x0||x==x1)&&(y==y0||y==y1));
 const any=(...f)=>(x,y)=>f.some(q=>q(x,y));
-// camada com contorno interno de 1px
+// draws a shape with a 1px inner outline
 function layer(m,f,c,outline=true){const H=m.length,W=m[0].length;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(f(x,y)){
  const edge=outline&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!f(x+a,y+b));m[y][x]=edge?'K':c}}
 const px=(m,c,...p)=>p.forEach(([x,y])=>m[y][x]=c);
 const rect=(m,c,x0,y0,x1,y1)=>layer(m,box(x0,y0,x1,y1),c,false);
 function santa(){const m=grid(36,42);
  layer(m,any(ell(27,32,8,9),box(23,21,27,25,1)),'P');rect(m,'D',23,25,28,25);rect(m,'D',31,30,32,36);
- // corpo, calça e botas
+ // body, trousers and boots
  layer(m,box(10,34,15,40,1),'B');layer(m,box(18,34,23,40,1),'B');rect(m,'P',11,38,13,39);rect(m,'P',20,38,22,39);
  layer(m,box(9,24,24,35,1),'P');layer(m,box(9,33,16,36,1),'T');layer(m,box(17,33,24,36,1),'T');
  rect(m,'B',10,30,23,31);layer(m,box(14,29,19,32),'Y');rect(m,'b',16,30,17,31);
  layer(m,box(5,25,10,29,1),'P');layer(m,box(23,25,28,29,1),'P');
  layer(m,box(5,28,9,32,1),'B');layer(m,box(24,28,28,32,1),'B');
- // rosto e costeletas
+ // face and sideburns
  layer(m,box(7,13,26,24,1),'S');
  layer(m,box(6,14,9,17,1),'G');layer(m,box(24,14,27,17,1),'G');
- // barba e bigode
+ // beard and moustache
  layer(m,any(box(9,22,24,26,1),box(11,26,22,28),box(14,28,19,30)),'G');
  layer(m,any(box(10,21,16,24,1),box(17,21,23,24,1)),'L');
  layer(m,box(15,19,18,22,1),'s',false);px(m,'S',[16,20]);rect(m,'K',15,25,18,25);
- // olhos e sobrancelhas
+ // eyes and eyebrows
  for(const x of [10,20]){rect(m,'E',x,16,x+3,19);rect(m,'W',x+1,16,x+2,17);px(m,'B',[x,19],[x+3,19]);rect(m,'g',x,14,x+3,14)}
- // gorro
+ // hat
  layer(m,any((x,y)=>y<=10&&ell(16.5,11,11,10)(x,y),box(22,4,28,8,1),box(26,6,30,12,1)),'P');
  rect(m,'D',23,8,25,9);px(m,'D',[11,4],[12,3],[13,3]);
  layer(m,ell(30,11,3.2,3.2),'P');
- // borda do gorro
+ // hat brim
  layer(m,box(4,9,29,13,1),'G');for(let x=6;x<28;x+=4){px(m,'L',[x,10],[x+1,10]);px(m,'g',[x+2,12])}
  return m}
 function gift(a,b,r){const m=grid(16,16);layer(m,box(2,6,13,14),a);rect(m,b,4,8,5,13);rect(m,b,10,8,11,13);layer(m,box(1,5,14,8),a);
  rect(m,r,7,6,8,13);layer(m,box(3,1,7,5,1),r);layer(m,box(8,1,12,5,1),r);return m}
-function pane(){const m=grid(16,16);layer(m,any(ell(8,7,7,5.5),box(2,6,13,9)),'O');px(m,'o',[4,4],[5,3],[6,3],[10,3]);px(m,'U',[5,6],[9,5],[11,7],[7,4],[8,8]);
+function panettone(){const m=grid(16,16);layer(m,any(ell(8,7,7,5.5),box(2,6,13,9)),'O');px(m,'o',[4,4],[5,3],[6,3],[10,3]);px(m,'U',[5,6],[9,5],[11,7],[7,4],[8,8]);
  layer(m,any(box(3,9,12,11),box(4,12,11,14)),'P');for(const x of [5,8,10])rect(m,'Y',x,10,x,13);return m}
 
-// ---------- imagens ----------
+// ---------- images ----------
 function toImage(m){const c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');
  m.forEach((r,j)=>r.forEach((k,i)=>{if(k!=='.'){x.fillStyle=C[k];x.fillRect(i,j,1,1)}}));return c}
-const imgPane=toImage(pane()),
+const imgPanettone=toImage(panettone()),
  imgGifts=[gift('P','Y','B'),gift('G','Y','P'),gift('B','A','P'),gift('Y','P','G')].map(toImage);
 
 const themes=[
@@ -96,32 +96,32 @@ const themes=[
 
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let theme=themes[+store.get('tema')]||themes[0];
-// ---------- árvore bônus e presente grande ----------
-function arvore(cor,sombra,bolas){const m=grid(24,30);
+// ---------- bonus tree and big gift ----------
+function xmasTree(color,shade,balls){const m=grid(24,30);
  layer(m,box(10,24,13,29),'c');
- // andares de baixo para cima, com a barra recortada
- const andar=(topo,base,mw,Mw)=>(x,y)=>{if(y<topo||y>base)return false;const w=mw+(Mw-mw)*(y-topo)/(base-topo);
-  return Math.abs(x+.5-12)<=w&&!(y===base&&x%4===1)};
- for(const [t,b,a,z] of [[18,25,5,11.5],[13,20,4,10],[9,15,3,8],[5,11,1,6]]){const f=andar(t,b,a,z);layer(m,f,cor);
-  for(let x=0;x<24;x++)if(f(x,b-1)&&f(x-1,b-1)&&f(x+1,b-1)&&x%3)m[b-1][x]=sombra}
- bolas.forEach(([x,y,k])=>{rect(m,k,x,y,x+1,y+1);px(m,'H',[x,y])});
- layer(m,any(box(10,2,13,5,1),box(11,0,12,6),box(8,3,15,3)),cor==='Y'?'G':'Y');
+ // tiers from bottom to top, with a jagged hem
+ const tier=(top,bottom,topWidth,bottomWidth)=>(x,y)=>{if(y<top||y>bottom)return false;const w=topWidth+(bottomWidth-topWidth)*(y-top)/(bottom-top);
+  return Math.abs(x+.5-12)<=w&&!(y===bottom&&x%4===1)};
+ for(const [t,b,a,z] of [[18,25,5,11.5],[13,20,4,10],[9,15,3,8],[5,11,1,6]]){const f=tier(t,b,a,z);layer(m,f,color);
+  for(let x=0;x<24;x++)if(f(x,b-1)&&f(x-1,b-1)&&f(x+1,b-1)&&x%3)m[b-1][x]=shade}
+ balls.forEach(([x,y,k])=>{rect(m,k,x,y,x+1,y+1);px(m,'H',[x,y])});
+ layer(m,any(box(10,2,13,5,1),box(11,0,12,6),box(8,3,15,3)),color==='Y'?'G':'Y');
  return m}
-const pontos=[[11,8],[8,12],[14,13],[11,16],[5,18],[16,18],[10,21],[18,22],[6,22]];
-const arvoreAmarela=arvore('Y','y',pontos.map(([x,y])=>[x,y,'G']));
-const arvoreVerde=arvore('V','v',pontos.map(([x,y],i)=>[x,y,['R','B','P','A'][i%4]]));
-function presentao(){const m=grid(24,24);
+const ballSpots=[[11,8],[8,12],[14,13],[11,16],[5,18],[16,18],[10,21],[18,22],[6,22]];
+const yellowTree=xmasTree('Y','y',ballSpots.map(([x,y])=>[x,y,'G']));
+const greenTree=xmasTree('V','v',ballSpots.map(([x,y],i)=>[x,y,['R','B','P','A'][i%4]]));
+function bigGift(){const m=grid(24,24);
  layer(m,box(3,10,20,23,1),'P');for(const x of [5,16])rect(m,'Y',x,12,x+2,22);
  layer(m,box(1,8,22,13),'P');rect(m,'D',2,12,21,12);rect(m,'B',10,9,13,22);
  layer(m,any(box(4,1,11,8,1),box(2,3,11,6)),'B');layer(m,any(box(12,1,19,8,1),box(12,3,21,6)),'B');
  rect(m,'b',6,4,8,5);rect(m,'b',15,4,17,5);layer(m,box(10,5,13,9),'B');
  return m}
-const imgTrees=[arvoreAmarela,arvoreVerde].map(toImage),imgBig=toImage(presentao());
+const imgTrees=[yellowTree,greenTree].map(toImage),imgBig=toImage(bigGift());
 
-// ---------- outras skins (mesmo tamanho: 36x42) ----------
+// ---------- other skins (same size: 36x42) ----------
 const recolor=(m,map)=>m.map(r=>r.map(k=>map[k]||k));
-const classico=()=>recolor(santa(),{P:'R',D:'r',G:'F',g:'f',L:'H',B:'k',b:'k',T:'R',S:'M',s:'m'});
-function duende(){const m=grid(36,42);
+const classicSanta=()=>recolor(santa(),{P:'R',D:'r',G:'F',g:'f',L:'H',B:'k',b:'k',T:'R',S:'M',s:'m'});
+function elf(){const m=grid(36,42);
  layer(m,ell(27,32,7,8),'c');rect(m,'k',24,26,29,26);
  layer(m,box(11,34,15,39),'F');layer(m,box(18,34,22,39),'F');for(const y of [35,37]){rect(m,'R',12,y,14,y);rect(m,'R',19,y,21,y)}
  layer(m,any(box(8,37,15,40,1),box(6,35,9,38,1)),'V');layer(m,any(box(18,37,25,40,1),box(24,35,27,38,1)),'V');
@@ -136,31 +136,31 @@ function duende(){const m=grid(36,42);
  layer(m,box(7,10,26,13,1),'R');for(let x=9;x<25;x+=4)rect(m,'Y',x,11,x+1,12);
  layer(m,ell(30,14,2.8,2.8),'Y');px(m,'K',[29,15],[30,15]);
  return m}
-function rabugento(){const m=grid(36,42);
+function grumpy(){const m=grid(36,42);
  layer(m,ell(27,31,8,9),'c');rect(m,'k',24,23,29,24);
  layer(m,box(8,36,15,40,1),'v');layer(m,box(19,36,26,40,1),'v');
- // chifres
+ // horns
  layer(m,any(box(7,6,10,13,1),box(5,3,8,7,1)),'Y');layer(m,any(box(23,6,26,13,1),box(25,3,28,7,1)),'Y');
  layer(m,ell(16.5,23,13,15),'V');px(m,'N',[9,13],[10,12],[11,12],[8,16],[22,11],[24,14]);
  layer(m,ell(16.5,30,7,6),'N');
  layer(m,box(2,24,6,32,1),'V');layer(m,box(27,24,31,32,1),'V');
  for(const x of [9,19]){layer(m,box(x,15,x+5,20,1),'Y');rect(m,'E',x+2,17,x+3,19);px(m,'H',[x+2,17])}
- // sobrancelhas franzidas
+ // frowning eyebrows
  rect(m,'K',8,13,11,14);rect(m,'K',11,14,14,15);rect(m,'K',22,13,25,14);rect(m,'K',19,14,22,15);
  rect(m,'K',11,24,22,24);px(m,'K',[10,25],[23,25],[9,26],[24,26]);px(m,'H',[13,25],[20,25]);
  layer(m,box(6,27,27,30,1),'R');for(let x=9;x<26;x+=5)rect(m,'F',x,28,x+1,29);layer(m,box(22,29,26,36,1),'R');rect(m,'F',23,32,25,33);
  return m}
-const skins=[{id:'noel',n:'Noel',img:toImage(santa())},{id:'classico',n:'Noel clássico',img:toImage(classico())},
- {id:'duende',n:'Duende',img:toImage(duende())},{id:'rabugento',n:'Rabujo',img:toImage(rabugento())}];
+const skins=[{id:'noel',n:'Noel',img:toImage(santa())},{id:'classico',n:'Noel clássico',img:toImage(classicSanta())},
+ {id:'duende',n:'Duende',img:toImage(elf())},{id:'rabugento',n:'Rabujo',img:toImage(grumpy())}];
 
-// ---------- jogadores e ranking (só neste aparelho) ----------
+// ---------- players and ranking (this device only) ----------
 let players=[];try{const v=JSON.parse(store.get('jogadores'));if(Array.isArray(v))players=v.filter(p=>p&&typeof p.name==='string')}catch(e){}
 let player=players.find(p=>p.name===store.get('atual'))||players[0]||null;
 let skin=skins.find(s=>s.id===(player?player.skin:store.get('skin')))||skins[0];
 let best=player?player.best:0;
 const save=()=>store.set('jogadores',JSON.stringify(players));
 
-// ---------- regras ----------
+// ---------- rules ----------
 const W=10,H=17,SQUASH=5,CORNERS=[{x:0,y:0},{x:W-1,y:0},{x:0,y:H-1},{x:W-1,y:H-1}];
 let bonus=null,treeAt,packed,trees=0;
 let snake,prev,dir,queue,food,score,state='menu',acc=0,last=0;
@@ -169,12 +169,12 @@ function placeFood(){const free=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!s
  return free[Math.floor(Math.random()*free.length)]||null}
 function reset(){snake=[{x:4,y:9},{x:3,y:9}];prev=snake.map(s=>({...s}));dir={x:1,y:0};queue=[];score=0;face=1;acc=0;bonus=null;treeAt=SQUASH;packed=0;food=placeFood()}
 let face=1;
-// a árvore pisca num canto por 3 a 5 segundos e depois pula para outro
+// the tree blinks in a corner for 3 to 5 seconds, then jumps to another one
 function placeTree(){const free=CORNERS.filter(c=>!(bonus&&same(c,bonus))&&!(food&&same(c,food))&&!snake.some(s=>same(s,c)));
  if(!free.length){bonus=null;return}
  const c=free[Math.floor(Math.random()*free.length)];
  bonus={x:c.x,y:c.y,left:3000+Math.random()*2000,img:imgTrees[trees++%2]}}
-// junta todos os presentes da fila num presentão
+// packs every gift in the tail into one big gift
 function squash(){packed+=snake.length-1;snake.length=2;prev.length=2;bonus=null;treeAt=score+SQUASH}
 const delay=()=>Math.max(110,260-score*4);
 function turn(x,y){if(state!=='play')return;const d=queue.length?queue[queue.length-1]:dir;
@@ -183,7 +183,7 @@ function step(){
  if(queue.length)dir=queue.shift();if(dir.x)face=dir.x;
  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  const eats=food&&same(head,food);
- const body=eats?snake:snake.slice(0,-1); // a ponta da fila sai do lugar neste passo
+ const body=eats?snake:snake.slice(0,-1); // the tail tip moves away on this step
  if(head.x<0||head.y<0||head.x>=W||head.y>=H||body.some(s=>same(s,head)))return end('Ho ho... bateu!');
  prev=snake.map(s=>({...s}));
  snake.unshift(head);
@@ -199,7 +199,7 @@ function end(text){state='menu';prev=snake.map(s=>({...s}));
  setTimeout(()=>menu.hidden=false,500)}
 function start(){if(!player)return;reset();state='play';menu.hidden=true}
 
-// ---------- desenho ----------
+// ---------- drawing ----------
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const VW=340,VH=750,CELL=32,BX=10,BY=124;
 let k=1,ox=0,oy=0,sw=0,sh=0;
@@ -238,18 +238,18 @@ function draw(t){
   else g.drawImage(imgGifts[(i-1)%4],p.x,p.y,CELL,CELL)}
  const h=pos(0),sW=skin.img.width*1.6,sH=skin.img.height*1.6;
  g.save();g.translate(h.x+CELL/2,h.y+CELL);g.scale(face,1);g.drawImage(skin.img,-sW/2,-sH+3,sW,sH);g.restore();
- // árvore bônus: pisca no canto, mais rápido no último segundo
+ // bonus tree: blinks in the corner, faster during the last second
  if(bonus){const on=Math.floor(t/(bonus.left<1000?90:220))%2===0,x=BX+bonus.x*CELL+CELL/2,y=BY+bonus.y*CELL+CELL;
   g.globalAlpha=on?.45:.12;g.fillStyle='#fff';g.fillRect(x-CELL/2,y-CELL,CELL,CELL);
   g.globalAlpha=on?1:.35;g.drawImage(bonus.img,x-19,y-46,38,47.5);g.globalAlpha=1}
- // panetone por cima, para o Noel nunca escondê-lo
- if(food){const b=Math.sin(t/200)*2;g.drawImage(imgPane,BX+food.x*CELL,BY+food.y*CELL+b,CELL,CELL)}
+ // panettone on top, so the player never hides it
+ if(food){const b=Math.sin(t/200)*2;g.drawImage(imgPanettone,BX+food.x*CELL,BY+food.y*CELL+b,CELL,CELL)}
 }
 function loop(t){const dt=Math.min(t-last,100);last=t;
  if(state==='play'){if(bonus&&(bonus.left-=dt)<=0)placeTree();acc+=dt;if(acc>=delay()){acc-=delay();step()}}
  draw(t);requestAnimationFrame(loop)}
 
-// ---------- controles ----------
+// ---------- controls ----------
 let touch=null;
 addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
@@ -274,7 +274,7 @@ skins.forEach(s=>{const b=document.createElement('button'),i=new Image();i.src=s
  b.onclick=()=>{skin=s;store.set('skin',s.id);if(player){player.skin=s.id;save()}renderPlayers()};skinBox.appendChild(b)});
 $('add').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
  let p=players.find(q=>q.name.toLowerCase()===name.toLowerCase());
- // o primeiro jogador herda o recorde da versão anterior
+ // the first player inherits the record from the previous version
  if(!p){p={name,best:players.length?0:+store.get('recorde')||0,skin:skin.id};players.push(p);save()}
  $('name').value='';$('name').blur();choose(p)};
 renderPlayers();
