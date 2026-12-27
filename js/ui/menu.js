@@ -2,6 +2,7 @@
 import {BONUS_PER_COIN,themes} from '../config.js';
 import {game,reset} from '../game.js';
 import {profile,store,save} from '../storage.js';
+import {playMusic,stopMusic,toggleSound,soundOn} from '../audio.js';
 import {skins,owns,equippedSkin} from '../sprites/characters.js';
 
 const $=id=>document.getElementById(id);
@@ -23,9 +24,10 @@ export function renderPlayers(){const {players,player,viewed}=profile;
 
 function choose(p){profile.player=p;profile.best=p.best;profile.skin=profile.viewed=equippedSkin(p,p.skin);game.score=0;store.set('atual',p.name);renderPlayers()}
 function equip(sk){const {player}=profile;profile.skin=sk;store.set('skin',sk.id);if(player){player.skin=sk.id;save()}}
-export function start(){if(!profile.player)return;reset();game.state='play';menu.hidden=true}
+export function start(){if(!profile.player)return;reset();game.state='play';menu.hidden=true;playMusic(true)}
 export function showMenu(){game.state='menu';game.score=0;msg.textContent=INTRO;play.textContent='Jogar';renderPlayers();menu.hidden=false}
 function showGameOver(text){
+ stopMusic();
  msg.textContent=text+' Pontos: '+game.score+'. Recorde: '+profile.best+'.';play.textContent='Jogar de novo';renderPlayers();
  setTimeout(()=>menu.hidden=false,500)}
 
@@ -44,5 +46,7 @@ export function initMenu(){
   // the first player inherits the record from the previous version
   if(!p){p={name,best:players.length?0:+store.get('recorde')||0,skin:profile.skin.id};players.push(p);save()}
   $('name').value='';$('name').blur();choose(p)};
+ const label=on=>$('sound').textContent=on?'Som: ligado':'Som: desligado';
+ label(soundOn);$('sound').onclick=()=>label(toggleSound());
  play.onclick=start;
  renderPlayers()}

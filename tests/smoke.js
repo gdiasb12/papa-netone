@@ -3,6 +3,8 @@ const {chromium,devices}=require('playwright');const assert=require('assert');co
 const root=path.join(__dirname,'..');
 (async()=>{const browser=await chromium.launch();const page=await browser.newPage({...devices['iPhone 13']});const errors=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()));
+// records when each note was queued
+await page.addInitScript(()=>{window.notes=[];const start=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(at){window.notes.push(at);return start.call(this,at)}});
 // ES modules need http: serve the repository without starting a server
 await page.route('http://game/**',r=>r.fulfill({path:path.join(root,new URL(r.request().url()).pathname.replace(/\/$/,'/index.html'))}));
 await page.goto('http://game/');
@@ -23,5 +25,13 @@ const result=await page.evaluate(async()=>{
  return out});
 assert.deepStrictEqual(result,{wrap:{x:0,y:5},coins:1,state:'menu'});
 await page.waitForSelector('#menu:not([hidden])');
-await page.reload();assert.strictEqual(await page.textContent('#chips button'),'Ana');
+// music: plays during the game, stops on pause and can be switched off
+const count=()=>page.evaluate(()=>window.notes.length);
+const playing=async()=>{const before=await count();await page.waitForTimeout(1200);return await count()>before};
+await page.click('#play');assert(await playing(),'music did not start');
+await page.keyboard.press('Escape');assert(!await playing(),'music kept playing on pause');
+await page.click('#panelOk');assert(await playing(),'music did not resume');
+await page.keyboard.press('Escape');await page.click('#panelQuit');
+await page.click('#sound');await page.click('#play');assert(!await playing(),'music ignored the sound switch');
+await page.reload();assert.strictEqual(await page.textContent('#sound'),'Som: desligado');assert.strictEqual(await page.textContent('#chips button'),'Ana');
 assert.deepStrictEqual(errors,[]);console.log('ok');await browser.close()})();
