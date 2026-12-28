@@ -41,12 +41,25 @@ await page.click('#panelOk');assert(await playing(),'music did not resume');
 const effects=await page.evaluate(async()=>{const {game,collectBonus}=await import('/js/game.js');window.notes.length=0;const acc=game.acc;game.acc=-1e9;
  const heard=[];for(let i=0;i<3;i++){const before=window.notes.length;collectBonus();heard.push(window.notes.slice(before).pop())}game.acc=acc;return heard});
 assert(effects[0]&&effects[0]===effects[1]&&effects[2]!==effects[0],'wrong effects: '+effects);
-// the button next to pause switches the music without pausing the game
+// the button under the coins switches the music without pausing the game
 const tapMusic=async()=>{const spot=await page.evaluate(async()=>{const {view,MUSIC_BUTTON:b}=await import('/js/render.js');return {x:(view.ox+(b.x+b.w/2)*view.k)/devicePixelRatio,y:(view.oy+(b.y+b.h/2)*view.k)/devicePixelRatio}});await page.mouse.click(spot.x,spot.y)};
 // kept still so the game does not end while listening
 await page.evaluate(async()=>{const {game}=await import('/js/game.js');game.acc=-1e9});
 await tapMusic();assert(!await playing(),'music button did not mute');
 await tapMusic();assert(await playing(),'music button did not unmute');
+// the score and the record never reach the pause button, however large they get
+const overlaps=await page.evaluate(async()=>{const {g,draw,PAUSE_BUTTON:p}=await import('/js/render.js'),{game}=await import('/js/game.js'),{profile}=await import('/js/storage.js');
+ const {score}=game,{best}=profile,fill=g.fillText,bad=[];let seen=0;
+ g.fillText=function(s,x,y){const w=g.measureText(s).width;
+  if(/^Pontos/.test(s)){seen++;if(x+w>=p.x)bad.push(s)}if(/^Recorde/.test(s)){seen++;if(x-w<=p.x+p.w)bad.push(s)}return fill.call(this,s,x,y)};
+ for(const n of [0,99,194,1000,99999]){game.score=profile.best=n;draw(0)}
+ delete g.fillText;game.score=score;profile.best=best;return {seen,bad}});
+assert.deepStrictEqual(overlaps,{seen:10,bad:[]});
+// a tap on the coins still opens their panel, right above the sound button
+const coins=await page.evaluate(async()=>{const {view}=await import('/js/render.js');return {x:(view.ox+320*view.k)/devicePixelRatio,y:(view.oy+87*view.k)/devicePixelRatio}});
+await page.mouse.click(coins.x,coins.y);assert((await page.textContent('#panelText')).includes('ganha 1 moeda'));
+// the coin panel leads back to the pause panel, and that one to the game
+await page.click('#panelOk');await page.click('#panelOk');
 // switched off, the button also silences the effects, and the choice is remembered
 await tapMusic();
 const muted=await page.evaluate(async()=>{const {collectBonus}=await import('/js/game.js');const before=window.notes.length;collectBonus();return window.notes.length-before});
