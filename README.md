@@ -40,6 +40,10 @@ A cada 3 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na mo
 
 "Jingle Bells" tocada com a voz da família, acelerando junto com o jogo, e sons próprios ao pegar árvores e ganhar moedas. O botão ao lado do pause liga ou silencia todos os sons.
 
+## Ranking geral
+
+Os nomes são únicos. Cada conta recebe um código, mostrado no menu, para entrar em outro celular com o botão **Já tenho conta**. Recordes, moedas e personagens ficam salvos no Firebase; o jogo continua funcionando sem internet.
+
 ## Desenvolvimento
 
 HTML, CSS e JavaScript puro (ES modules), com Canvas. Sem dependências nem build.

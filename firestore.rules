@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function uid() { return request.auth.uid; }
+    function number(value, max) { return value is int && value >= 0 && value <= max; }
+    // lower() only converts ASCII letters; same set as nameKey() in js/cloud/db.js
+    function nameKey(name) {
+      return name.lower().replace('À', 'à').replace('Á', 'á').replace('Â', 'â').replace('Ã', 'ã').replace('Ä', 'ä').replace('Ç', 'ç').replace('È', 'è').replace('É', 'é').replace('Ê', 'ê').replace('Ë', 'ë').replace('Ì', 'ì').replace('Í', 'í').replace('Î', 'î').replace('Ï', 'ï').replace('Ñ', 'ñ').replace('Ò', 'ò').replace('Ó', 'ó').replace('Ô', 'ô').replace('Õ', 'õ').replace('Ö', 'ö').replace('Ù', 'ù').replace('Ú', 'ú').replace('Û', 'û').replace('Ü', 'ü');
+    }
+
+    // public: the ranking
+    match /players/{key} {
+      function account() { return /databases/$(database)/documents/accounts/$(key); }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'best', 'skin', 'updatedAt'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+          && nameKey(d.name) == key
+          && number(d.best, 200)
+          && d.skin is string && d.skin.size() <= 20
+          && d.updatedAt == request.time;
+      }
+      allow read: if true;
+      allow create: if request.auth != null && valid()
+        && !exists(account()) && uid() in getAfter(account()).data.devices;
+      // the record can only go up
+      allow update: if request.auth != null && valid()
+        && uid() in get(account()).data.devices
+        && request.resource.data.best >= resource.data.best;
+    }
+
+    // private: seen only by the devices of the account
+    match /accounts/{key} {
+      function player() { return /databases/$(database)/documents/players/$(key); }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['code', 'coins', 'trees', 'owned', 'at', 'devices', 'proof', 'updatedAt'])
+          && number(d.coins, 100000) && number(d.trees, 1000000) && number(d.at, 10000000000000)
+          && d.owned is list && d.owned.size() <= 20
+          && d.devices is list && d.devices.size() <= 20
+          && d.updatedAt == request.time;
+      }
+      // a device of the account: everything but the code and the list of devices may change
+      function member() {
+        return uid() in resource.data.devices
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['code', 'devices']);
+      }
+      // a new device: proves it knows the code and only adds itself
+      function joining() {
+        let d = request.resource.data;
+        return d.proof == resource.data.code + ':' + uid()
+          && d.diff(resource.data).affectedKeys().hasOnly(['devices', 'proof', 'updatedAt'])
+          && d.devices.hasAll(resource.data.devices)
+          && d.devices.hasAll([uid()])
+          && d.devices.size() <= resource.data.devices.size() + 1;
+      }
+      allow get: if request.auth != null && uid() in resource.data.devices;
+      allow create: if request.auth != null && valid()
+        && request.resource.data.code.matches('[A-Z2-9]{8}')
+        && request.resource.data.devices == [uid()]
+        && !exists(player()) && existsAfter(player());
+      allow update: if request.auth != null && valid() && (member() || joining());
+    }
+  }
+}
