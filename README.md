@@ -36,6 +36,10 @@ A cada 3 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na mo
 - **Feito para o celular:** tela em pé e controle por gestos.
 - **Pixel art própria**, desenhada por código. O Nanai Poel nasceu de um desenho de Natal colorido à mão.
 
+## Som
+
+"Jingle Bells" tocada com a voz da família, acelerando junto com o jogo, e sons próprios ao pegar árvores e ganhar moedas. O botão ao lado do pause liga ou silencia todos os sons.
+
 ## Desenvolvimento
 
 HTML, CSS e JavaScript puro (ES modules), com Canvas. Sem dependências nem build.

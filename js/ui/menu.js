@@ -2,6 +2,7 @@
 import {BONUS_PER_COIN,themes} from '../config.js';
 import {game,reset} from '../game.js';
 import {profile,store,save} from '../storage.js';
+import {playMusic,stopMusic,playEffect} from '../audio.js';
 import {skins,owns,equippedSkin} from '../sprites/characters.js';
 
 const $=id=>document.getElementById(id);
@@ -23,14 +24,16 @@ export function renderPlayers(){const {players,player,viewed}=profile;
 
 function choose(p){profile.player=p;profile.best=p.best;profile.skin=profile.viewed=equippedSkin(p,p.skin);game.score=0;store.set('atual',p.name);renderPlayers()}
 function equip(sk){const {player}=profile;profile.skin=sk;store.set('skin',sk.id);if(player){player.skin=sk.id;save()}}
-export function start(){if(!profile.player)return;reset();game.state='play';menu.hidden=true}
+export function start(){if(!profile.player)return;reset();game.state='play';menu.hidden=true;playMusic(true)}
 export function showMenu(){game.state='menu';game.score=0;msg.textContent=INTRO;play.textContent='Jogar';renderPlayers();menu.hidden=false}
 function showGameOver(text){
+ stopMusic();
  msg.textContent=text+' Pontos: '+game.score+'. Recorde: '+profile.best+'.';play.textContent='Jogar de novo';renderPlayers();
  setTimeout(()=>menu.hidden=false,500)}
 
 export function initMenu(){
  game.onEnd=showGameOver;
+ game.onBonus=coin=>playEffect(coin?'coin':'tree');
  themes.forEach((th,i)=>{const b=document.createElement('button');b.style.background=th.sky;b.title=th.n;b.setAttribute('aria-label',th.n);
   b.setAttribute('aria-pressed',th===profile.theme);
   b.onclick=()=>{profile.theme=th;store.set('tema',i);document.body.style.background=th.sky;[...picker.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};picker.appendChild(b)});

@@ -3,6 +3,7 @@ import {SQUASH,BONUS_PER_COIN} from '../config.js';
 import {game} from '../game.js';
 import {profile} from '../storage.js';
 import {skins} from '../sprites/characters.js';
+import {playMusic,pauseMusic} from '../audio.js';
 import {showMenu} from './menu.js';
 
 const $=id=>document.getElementById(id);
@@ -20,8 +21,8 @@ function coinHelp(){const {player}=profile,coins=player&&player.coins||0,left=BO
  return 'A partir de '+SQUASH+' pontos, uma árvore ou guirlanda pisca em um dos cantos. A cada '+BONUS_PER_COIN+' que você pegar, ganha 1 moeda.\n\n'+
   'Use as moedas para desbloquear personagens:\n'+prices.join('\n')+'\n\n'+
   'Você tem '+coins+(coins===1?' moeda':' moedas')+'. Faltam '+left+(left===1?' enfeite':' enfeites')+' para a próxima.'}
-export function pause(){if(game.state!=='play')return;game.state='paused';game.queue=[];openPanel('pause')}
-function resume(){closePanel();game.state='play'}
+export function pause(){if(game.state!=='play')return;game.state='paused';game.queue=[];pauseMusic();openPanel('pause')}
+function resume(){closePanel();game.state='play';playMusic()}
 // the coin help returns to the pause panel when opened during a game
 export function confirmPanel(){if(panelKind==='coins'){if(game.state==='paused')openPanel('pause');else closePanel()}else resume()}
 function quit(){closePanel();showMenu()}

@@ -4,7 +4,7 @@ import {profile,save} from './storage.js';
 import {imgTreats,imgBonus} from './sprites/items.js';
 
 export const game={state:'menu',snake:[],prev:[],dir:{x:1,y:0},queue:[],food:null,score:0,face:1,acc:0,
- bonus:null,treeAt:SQUASH,packed:0,trees:0,onEnd:()=>{}};
+ bonus:null,treeAt:SQUASH,packed:0,trees:0,onEnd:()=>{},onBonus:()=>{}};
 
 const same=(a,b)=>a.x===b.x&&a.y===b.y;
 export function placeFood(){const {snake,bonus}=game,free=[];
@@ -22,7 +22,8 @@ export function placeTree(){const {bonus,food,snake}=game;
  game.bonus={x:c.x,y:c.y,left:3000+Math.random()*2000,img:imgBonus[game.trees++%imgBonus.length]}}
 // every few trees or wreaths collected are worth one coin
 export function collectBonus(){const p=profile.player;
- p.trees=(p.trees||0)+1;if(p.trees%BONUS_PER_COIN===0)p.coins=(p.coins||0)+1;save()}
+ p.trees=(p.trees||0)+1;
+ const coin=p.trees%BONUS_PER_COIN===0;if(coin)p.coins=(p.coins||0)+1;save();game.onBonus(coin)}
 // packs every gift in the tail into one big gift, labelled with the points delivered so far
 function squash(){game.packed=game.score;game.snake.length=2;game.prev.length=2;game.bonus=null;game.treeAt=game.score+SQUASH}
 export function turn(x,y){if(game.state!=='play')return;const {queue}=game,d=queue.length?queue[queue.length-1]:game.dir;
