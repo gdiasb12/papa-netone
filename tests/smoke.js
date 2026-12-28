@@ -47,6 +47,14 @@ const tapMusic=async()=>{const spot=await page.evaluate(async()=>{const {view,MU
 await page.evaluate(async()=>{const {game}=await import('/js/game.js');game.acc=-1e9});
 await tapMusic();assert(!await playing(),'music button did not mute');
 await tapMusic();assert(await playing(),'music button did not unmute');
+// the score and the record never reach the buttons, however large they get
+const overlaps=await page.evaluate(async()=>{const {g,draw,PAUSE_BUTTON:p,MUSIC_BUTTON:m}=await import('/js/render.js'),{game}=await import('/js/game.js'),{profile}=await import('/js/storage.js');
+ const {score}=game,{best}=profile,fill=g.fillText,bad=[];let seen=0;
+ g.fillText=function(s,x,y){const w=g.measureText(s).width;
+  if(/^Pontos/.test(s)){seen++;if(x+w>=p.x)bad.push(s)}if(/^Recorde/.test(s)){seen++;if(x-w<=m.x+m.w)bad.push(s)}return fill.call(this,s,x,y)};
+ for(const n of [0,99,194,1000,99999]){game.score=profile.best=n;draw(0)}
+ delete g.fillText;game.score=score;profile.best=best;return {seen,bad}});
+assert.deepStrictEqual(overlaps,{seen:10,bad:[]});
 // switched off, the button also silences the effects, and the choice is remembered
 await tapMusic();
 const muted=await page.evaluate(async()=>{const {collectBonus}=await import('/js/game.js');const before=window.notes.length;collectBonus();return window.notes.length-before});

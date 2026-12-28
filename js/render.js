@@ -31,7 +31,9 @@ function tree(x,y,s,theme){R(x-s,y-s*2,s*2,s*2,'#6b4226');for(let t=0;t<3;t++)fo
 function house(x,y,theme){R(x,y-30,44,30,theme.house);R(x+8,y-22,10,10,'#ffd86b');R(x+28,y-20,9,20,'#3a2118');R(x+32,y-50,7,14,'#5a3020');for(let i=0;i<6;i++)R(x-4+i*4,y-34-i*4,52-i*8,4,'#fff')}
 
 // ---------- board ----------
-function text(s,x,y,size,align){g.fillStyle=profile.theme.ink;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(s,x,y)}
+// with a maximum width, text that would not fit is drawn in a smaller size
+function text(s,x,y,size,align,max=Infinity){g.fillStyle=profile.theme.ink;g.font='bold '+size+'px monospace';g.textAlign=align;
+ const w=g.measureText(s).width;if(w>max)g.font='bold '+size*max/w+'px monospace';g.fillText(s,x,y)}
 // a music note, struck through while the sound is off
 function musicButton(){const {x,y,w,h}=MUSIC_BUTTON,ink='#241418';
  R(x,y,w,h,'#f4efe6');g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(x,y,w,h);
@@ -44,7 +46,10 @@ export function draw(t){
  g.setTransform(k,0,0,k,ox,oy);g.imageSmoothingEnabled=false;
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
- text('Pontos: '+score,BX+4,70,19,'left');if(player)text(player.name,BX+4,92,13,'left');text('Recorde: '+best,BX+W*CELL-4,70,14,'right');
+ // score and record stay clear of the buttons between them, however many digits they have
+ const left=BX+4,right=BX+W*CELL-4,gap=6;
+ text('Pontos: '+score,left,70,19,'left',PAUSE_BUTTON.x-gap-left);if(player)text(player.name,left,92,13,'left');
+ text('Recorde: '+best,right,70,14,'right',right-MUSIC_BUTTON.x-MUSIC_BUTTON.w-gap);
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
  if(state==='play'||state==='paused'){const {x,y,w,h}=PAUSE_BUTTON;
