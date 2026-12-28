@@ -8,7 +8,9 @@ import {imgGifts,imgBig,imgTreats} from './sprites/items.js';
 // canvas, logical layout and the mapping from screen to logical coordinates
 export const cv=document.getElementById('c'),g=cv.getContext('2d');
 export const VW=340,VH=750,CELL=32,BX=10,BY=124;
-export const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},MUSIC_BUTTON={x:VW/2+28,y:62,w:32,h:32},COIN_AREA={x:VW-90,y:76,w:90,h:28};
+export const PAUSE_BUTTON={x:VW/2-22,y:62,w:44,h:32},MUSIC_BUTTON={x:VW-34,y:97,w:20,h:18};
+// tap areas on the right, larger than what is drawn; they meet between the coins and the sound button
+export const COIN_AREA={x:VW-90,y:67,w:90,h:28},MUSIC_AREA={x:VW-64,y:95,w:64,h:28};
 export const view={k:1,ox:0,oy:0};
 
 export function resize(){const dpr=devicePixelRatio||1,sw=cv.clientWidth,sh=cv.clientHeight;cv.width=sw*dpr;cv.height=sh*dpr;
@@ -36,9 +38,9 @@ function text(s,x,y,size,align,max=Infinity){g.fillStyle=profile.theme.ink;g.fon
  const w=g.measureText(s).width;if(w>max)g.font='bold '+size*max/w+'px monospace';g.fillText(s,x,y)}
 // a music note, struck through while the sound is off
 function musicButton(){const {x,y,w,h}=MUSIC_BUTTON,ink='#241418';
- R(x,y,w,h,'#f4efe6');g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(x,y,w,h);
- R(x+18,y+7,3,16,ink);R(x+21,y+7,5,4,ink);R(x+11,y+19,10,7,ink);
- if(!soundOn){g.strokeStyle='#cc2f74';g.lineWidth=3;g.beginPath();g.moveTo(x+5,y+h-5);g.lineTo(x+w-5,y+5);g.stroke()}}
+ R(x,y,w,h,'#f4efe6');g.strokeStyle=ink;g.lineWidth=1.5;g.strokeRect(x,y,w,h);
+ R(x+10,y+3,2,10,ink);R(x+12,y+3,3,3,ink);R(x+6,y+10,6,5,ink);
+ if(!soundOn){g.strokeStyle='#cc2f74';g.lineWidth=2;g.beginPath();g.moveTo(x+3,y+h-3);g.lineTo(x+w-3,y+3);g.stroke()}}
 
 export function draw(t){
  const {snake,prev,bonus,food,score,state,packed,face,acc}=game,{theme,skin,player,best}=profile,{k,ox,oy}=view;
@@ -46,10 +48,10 @@ export function draw(t){
  g.setTransform(k,0,0,k,ox,oy);g.imageSmoothingEnabled=false;
  for(let i=0;i<60;i++){const s=i%5?2:4;R((i*97)%VW,((i*53)+t*(.012+(i%4)*.004))%VH,s,s,theme.snow)}
  lights(t);
- // score and record stay clear of the buttons between them, however many digits they have
+ // score and record stay clear of the pause button between them, however many digits they have
  const left=BX+4,right=BX+W*CELL-4,gap=6;
  text('Pontos: '+score,left,70,19,'left',PAUSE_BUTTON.x-gap-left);if(player)text(player.name,left,92,13,'left');
- text('Recorde: '+best,right,70,14,'right',right-MUSIC_BUTTON.x-MUSIC_BUTTON.w-gap);
+ text('Recorde: '+best,right,70,14,'right',right-PAUSE_BUTTON.x-PAUSE_BUTTON.w-gap);
  if(player){const x=BX+W*CELL-4;g.fillStyle='#f2d44e';g.beginPath();g.arc(x-6,87,6,0,7);g.fill();R(x-7,84,2,6,'#c9802f');
   text((player.coins||0)+'',x-18,92,13,'right')}
  if(state==='play'||state==='paused'){const {x,y,w,h}=PAUSE_BUTTON;
