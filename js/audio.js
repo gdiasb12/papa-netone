@@ -3,10 +3,16 @@ import {delay} from './config.js';
 import {game} from './game.js';
 import {store} from './storage.js';
 
-// "Jingle Bells" chorus (public domain) as [midi note, beats]
-const E=76,F=77,G=79,C=72,D=74;
+// "Jingle Bells" (public domain) as [midi note, beats]
+const G4=67,A4=69,B4=71,C=72,D=74,E=76,F=77,G=79,A=81;
+// chorus: "Bate o sino, pequenino"
 const START=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],[F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,.5],[E,.5]];
-const SONG=[...START,[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],...START,[G,1],[G,1],[F,1],[D,1],[C,4]];
+const CHORUS=[...START,[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],...START,[G,1],[G,1],[F,1],[D,1],[C,4]];
+// verse: "Hoje a noite é bela"
+const RISE=[[G4,1],[E,1],[D,1],[C,1]];
+const VERSE=[...RISE,[G4,3],[G4,.5],[G4,.5],...RISE,[A4,4],[A4,1],[F,1],[E,1],[D,1],[B4,4],[G,1],[G,1],[F,1],[D,1],[E,4],
+ ...RISE,[G4,4],...RISE,[A4,3],[A4,1],[A4,1],[F,1],[E,1],[D,1],[G,1],[G,1],[G,1],[G,1],[A,1],[G,1],[F,1],[D,1],[C,2],[G,2]];
+const SONG=[...CHORUS,...VERSE];
 const NOTE=E; // the pitch of note.mp3; other notes change its playback rate
 
 let ctx=null,bus=null,timer=null,index=0,next=0;
