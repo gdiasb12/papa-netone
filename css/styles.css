@@ -12,6 +12,15 @@ button{font:bold 16px monospace;border:3px solid #241418;border-radius:8px;curso
 .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
 #chips button,#add button{background:#fff;color:#241418;padding:6px 10px}
 #chips button[aria-pressed=true]{background:#cc2f74;color:#fff}
+#rename[hidden],#restore[hidden]{display:none}
+#rename input,#restore input{font:16px monospace;width:104px;padding:6px;border:3px solid #241418;border-radius:8px;user-select:text;-webkit-user-select:text}
+#rename button,#restore button{background:#fff;color:#241418;padding:6px 10px}
+#code{font-size:11px;user-select:text;-webkit-user-select:text}
+#note{color:#99202b;font-size:12px}
+#haveAccount{background:none;border:0;color:#241418;text-decoration:underline;font-weight:normal;font-size:12px;margin-bottom:8px}
+#rankTitle,#globalTitle{margin-top:12px}
+#global{text-align:left;margin:4px 0 0;padding-left:28px}
+#global:empty{display:none}
 #name{font:16px monospace;width:130px;padding:6px;border:3px solid #241418;border-radius:8px;user-select:text;-webkit-user-select:text}
 #skins button{position:relative;background:#1b2f5c;padding:2px;width:48px;height:56px}
 #skins button small{position:absolute;right:0;bottom:0;background:#f2d44e;color:#241418;font-size:10px;padding:0 3px;border-radius:4px 0 4px 0}

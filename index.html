@@ -13,14 +13,22 @@
 <h1>papanetone.io</h1>
 <p id="msg">Deslize o dedo para guiar o personagem. Cada doce vira um presente. Não tropece na fila!</p>
 <div id="chips" class="row"></div>
+<div id="code"></div>
+<form id="rename" class="row" hidden><span id="renameText"></span><input id="newName" maxlength="12" autocomplete="off" aria-label="Outro nome"><button>Renomear</button></form>
 <form id="add" class="row"><input id="name" maxlength="12" placeholder="Novo nome" autocomplete="off" aria-label="Novo jogador"><button>Adicionar</button></form>
+<button id="haveAccount" type="button">Já tenho conta</button>
+<form id="restore" class="row" hidden><input id="oldName" maxlength="12" placeholder="Nome" autocomplete="off" aria-label="Nome da conta"><input id="oldCode" maxlength="9" placeholder="Código" autocomplete="off" aria-label="Código da conta"><button>Entrar</button></form>
+<div id="note" role="status"></div>
 <button id="wallet" type="button"></button>
 <div>Personagem</div><div id="skins" class="row"></div>
 <div id="skinName" aria-live="polite"></div>
 <button id="buy" hidden></button>
 <div>Cenário</div><div id="themes"></div>
 <button id="play">Jogar</button>
+<div id="rankTitle">Neste aparelho</div>
 <ol id="rank"></ol>
+<div id="globalTitle" hidden>Ranking geral</div>
+<ol id="global"></ol>
 <footer>By Laura, Isaque e Gabriel</footer>
 </div></div>
 <div id="panel" hidden><div id="panelBox" role="dialog" aria-labelledby="panelTitle">

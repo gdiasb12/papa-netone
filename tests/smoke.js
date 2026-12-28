@@ -5,6 +5,8 @@ const root=path.join(__dirname,'..');
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.type()==='error'&&errors.push(m.text()));
 // records when each note was queued
 await page.addInitScript(()=>{window.notes=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(at){window.notes.push(Math.round(this.buffer.duration*100));return start.call(this,at)}});
+// the cloud is left out of this test
+await page.route('https://www.gstatic.com/**',r=>r.fulfill({body:'',contentType:'text/javascript'}));
 // ES modules need http: serve the repository without starting a server
 await page.route('http://game/**',r=>r.fulfill({path:path.join(root,new URL(r.request().url()).pathname.replace(/\/$/,'/index.html'))}));
 await page.goto('http://game/');
