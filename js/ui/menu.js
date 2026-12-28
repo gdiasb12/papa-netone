@@ -2,7 +2,7 @@
 import {BONUS_PER_COIN,themes} from '../config.js';
 import {game,reset} from '../game.js';
 import {profile,store,save} from '../storage.js';
-import {playMusic,stopMusic,playEffect,toggleSound,soundOn} from '../audio.js';
+import {playMusic,stopMusic,playEffect} from '../audio.js';
 import {skins,owns,equippedSkin} from '../sprites/characters.js';
 
 const $=id=>document.getElementById(id);
@@ -20,7 +20,6 @@ export function renderPlayers(){const {players,player,viewed}=profile;
  $('skinName').textContent=viewed.n+(owns(player,viewed)?'':' (bloqueado)');
  $('buy').hidden=!player||owns(player,viewed);$('buy').disabled=coins<viewed.price;
  $('buy').textContent=coins<viewed.price?'Custa '+viewed.price+' moedas':'Desbloquear por '+viewed.price+' moedas';
- $('sound').textContent=soundOn?'Música: ligada':'Música: desligada';
  play.disabled=!player}
 
 function choose(p){profile.player=p;profile.best=p.best;profile.skin=profile.viewed=equippedSkin(p,p.skin);game.score=0;store.set('atual',p.name);renderPlayers()}
@@ -48,6 +47,5 @@ export function initMenu(){
   // the first player inherits the record from the previous version
   if(!p){p={name,best:players.length?0:+store.get('recorde')||0,skin:profile.skin.id};players.push(p);save()}
   $('name').value='';$('name').blur();choose(p)};
- $('sound').onclick=()=>{toggleSound();renderPlayers()};
  play.onclick=start;
  renderPlayers()}

@@ -32,7 +32,7 @@ function house(x,y,theme){R(x,y-30,44,30,theme.house);R(x+8,y-22,10,10,'#ffd86b'
 
 // ---------- board ----------
 function text(s,x,y,size,align){g.fillStyle=profile.theme.ink;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(s,x,y)}
-// a music note, struck through while the music is off
+// a music note, struck through while the sound is off
 function musicButton(){const {x,y,w,h}=MUSIC_BUTTON,ink='#241418';
  R(x,y,w,h,'#f4efe6');g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(x,y,w,h);
  R(x+18,y+7,3,16,ink);R(x+21,y+7,5,4,ink);R(x+11,y+19,10,7,ink);

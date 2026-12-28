@@ -47,7 +47,11 @@ const tapMusic=async()=>{const spot=await page.evaluate(async()=>{const {view,MU
 await page.evaluate(async()=>{const {game}=await import('/js/game.js');game.acc=-1e9});
 await tapMusic();assert(!await playing(),'music button did not mute');
 await tapMusic();assert(await playing(),'music button did not unmute');
+// switched off, the button also silences the effects, and the choice is remembered
+await tapMusic();
+const muted=await page.evaluate(async()=>{const {collectBonus}=await import('/js/game.js');const before=window.notes.length;collectBonus();return window.notes.length-before});
+assert.strictEqual(muted,0,'effect played with the sound off');
 await page.keyboard.press('Escape');await page.click('#panelQuit');
-await page.click('#sound');await page.click('#play');assert(!await playing(),'music ignored the sound switch');
-await page.reload();assert.strictEqual(await page.textContent('#sound'),'Música: desligada');assert.strictEqual(await page.textContent('#chips button'),'Ana');
+await page.click('#play');assert(!await playing(),'sound switch ignored on a new game');
+await page.reload();assert.strictEqual(await page.evaluate(()=>localStorage.getItem('som')),'off');assert.strictEqual(await page.textContent('#chips button'),'Ana');
 assert.deepStrictEqual(errors,[]);console.log('ok');await browser.close()})();

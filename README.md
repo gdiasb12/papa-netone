@@ -38,7 +38,7 @@ A cada 3 árvores ou guirlandas capturadas, o jogador ganha 1 moeda. Toque na mo
 
 ## Som
 
-"Jingle Bells" tocada com a voz da família, acelerando junto com o jogo, e sons próprios ao pegar árvores e ganhar moedas. A música pode ser desligada no menu ou no botão ao lado do pause.
+"Jingle Bells" tocada com a voz da família, acelerando junto com o jogo, e sons próprios ao pegar árvores e ganhar moedas. O botão ao lado do pause liga ou silencia todos os sons.
 
 ## Desenvolvimento
 

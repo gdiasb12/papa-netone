@@ -44,13 +44,12 @@ function silence(){clearInterval(timer);timer=null;if(!bus)return;
 function newBus(){bus=ctx.createGain();bus.connect(ctx.destination)}
 
 export function playMusic(fromStart){silence();if(fromStart)index=0;
- // unlocked even with the music off, so effects play and it can be switched on mid-game
+ // unlocked even with the sound off, so it can be switched on in the middle of a game
  if(!unlock()||!soundOn)return;
  newBus();next=ctx.currentTime+.05;timer=setInterval(schedule,25)}
 export const pauseMusic=silence;
 // the song breaks off and two soft low notes close the game
 export function stopMusic(){if(!timer)return;silence();newBus();
  note(67,ctx.currentTime+.08,.35);note(60,ctx.currentTime+.3,.35)}
-// effects are not affected by the music switch
-export function playEffect(name){if(ctx)play(name,ctx.destination,{volume:.8})}
+export function playEffect(name){if(ctx&&soundOn)play(name,ctx.destination,{volume:.8})}
 export function toggleSound(){soundOn=!soundOn;store.set('som',soundOn?'on':'off');if(!soundOn)silence();return soundOn}
