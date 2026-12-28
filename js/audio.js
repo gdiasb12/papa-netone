@@ -15,7 +15,10 @@ const VERSE=[...RISE,[G4,3],[G4,.5],[G4,.5],...RISE,[A4,4],[A4,1],[F,1],[E,1],[D
 const SONG=[...CHORUS,...VERSE];
 const NOTE=E; // the pitch of note.mp3; other notes change its playback rate
 
-let ctx=null,bus=null,timer=null,index=0,next=0;
+// light reverb shared by every sound: length in seconds and how much of it is heard
+const REVERB_SECONDS=1.1,REVERB_LEVEL=.18;
+
+let ctx=null,out=null,bus=null,timer=null,index=0,next=0;
 const buffers={};
 export let soundOn=store.get('som')!=='off';
 
@@ -23,9 +26,16 @@ function load(name){fetch('assets/sounds/'+name+'.mp3').then(r=>r.arrayBuffer())
  .then(data=>new Promise((ok,fail)=>ctx.decodeAudioData(data,ok,fail)))
  .then(b=>buffers[name]=b).catch(e=>console.error('sound not loaded: '+name,e))}
 
+// every sound goes to the speakers dry and through the reverb, so none of them ends abruptly
+function createOutput(){const input=ctx.createGain(),room=ctx.createConvolver(),wet=ctx.createGain();
+ const length=Math.round(ctx.sampleRate*REVERB_SECONDS),impulse=ctx.createBuffer(2,length,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=impulse.getChannelData(c);for(let i=0;i<length;i++)d[i]=(Math.random()*2-1)*Math.exp(-6*i/length)}
+ room.buffer=impulse;wet.gain.value=REVERB_LEVEL;
+ input.connect(ctx.destination);input.connect(room).connect(wet).connect(ctx.destination);return input}
+
 // must be called from a tap or key press the first time, or the browser stays mute
 function unlock(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
- if(!ctx){ctx=new Audio();['note','coin','tree'].forEach(load)}
+ if(!ctx){ctx=new Audio();out=createOutput();['note','coin','tree'].forEach(load)}
  ctx.resume();return true}
 
 function play(name,out,{at=0,rate=1,volume=1}={}){const buffer=buffers[name];if(!buffer)return;
@@ -41,7 +51,7 @@ function schedule(){if(!buffers.note){next=ctx.currentTime+.05;return}
 
 function silence(){clearInterval(timer);timer=null;if(!bus)return;
  const old=bus;bus=null;old.gain.setTargetAtTime(0,ctx.currentTime,.02);setTimeout(()=>old.disconnect(),200)}
-function newBus(){bus=ctx.createGain();bus.connect(ctx.destination)}
+function newBus(){bus=ctx.createGain();bus.connect(out)}
 
 export function playMusic(fromStart){silence();if(fromStart)index=0;
  // unlocked even with the sound off, so it can be switched on in the middle of a game
@@ -51,5 +61,5 @@ export const pauseMusic=silence;
 // the song breaks off and two soft low notes close the game
 export function stopMusic(){if(!timer)return;silence();newBus();
  note(67,ctx.currentTime+.08,.35);note(60,ctx.currentTime+.3,.35)}
-export function playEffect(name){if(ctx&&soundOn)play(name,ctx.destination,{volume:.8})}
+export function playEffect(name){if(ctx&&soundOn)play(name,out,{volume:.8})}
 export function toggleSound(){soundOn=!soundOn;store.set('som',soundOn?'on':'off');if(!soundOn)silence();return soundOn}
